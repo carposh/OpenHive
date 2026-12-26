@@ -41,7 +41,7 @@ When the schedule starts, OpenHive presses the key, hides itself and shows a Win
 Good to know:
 
 - If the second desktop is closed when the schedule starts, OpenHive opens it, hides it and opens your programs. Windows may ask for your password first and wait for you, so step 5 is safer.
-- If Roblox is completely closed when Natro starts, Natro opens Bee Swarm by itself. It uses the private server link in its settings, or a public server if there is none. If Roblox is open on its home screen, it doesn't join.
+- If Roblox is completely closed when Natro starts, Natro should open Bee Swarm by itself. We haven't seen a full automatic join yet, so watch it once. It uses the private server link in its settings, or a public server if there is none. If Roblox is open on its home screen, it doesn't join.
 - Windows doesn't pop up messages while Do Not Disturb is on.
 - When the schedule ends, OpenHive closes a desktop it opened itself. One you opened stays open.
 
