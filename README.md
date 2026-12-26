@@ -2,6 +2,10 @@
 
 A free, open source Windows app that opens a second desktop in a window. The second desktop has its own mouse and keyboard, so a macro can run in there while you keep using your PC.
 
+It was made for Bee Swarm Simulator (BSS) on Roblox: run Natro Macro or another Bee Swarm macro in the background, AFK or overnight, without it taking over your mouse. It works with other games and macros too.
+
+Sparedesk is not affiliated with Roblox, Bee Swarm Simulator or the Natro Team.
+
 ## What it does
 
 - Opens a second Windows desktop at 1920 x 1080, signed in as you.
