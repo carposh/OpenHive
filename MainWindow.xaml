@@ -1,8 +1,8 @@
-<Window x:Class="Sparedesk.MainWindow"
+<Window x:Class="OpenHive.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:forms="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
-        Title="Sparedesk" Icon="icon.ico" Width="1180" Height="700" MinWidth="860" MinHeight="560"
+        Title="OpenHive" Icon="icon.ico" Width="1180" Height="700" MinWidth="860" MinHeight="560"
         WindowStartupLocation="CenterScreen" Background="#E8ECEB" Foreground="#14211E"
         FontFamily="Bahnschrift, Segoe UI" FontSize="14" UseLayoutRounding="True">
   <Window.Resources>
@@ -68,7 +68,7 @@
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
       <Setter Property="Width" Value="32" />
       <Setter Property="Height" Value="32" />
-      <Setter Property="Margin" Value="0,0,5,0" />
+      <Setter Property="Margin" Value="0,0,3,0" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="{StaticResource Soft}" />
@@ -148,7 +148,7 @@
     <DockPanel Background="{StaticResource Stage}">
       <DockPanel x:Name="CornerBar" DockPanel.Dock="Top" Height="30" Background="{StaticResource Ink}" Visibility="Collapsed" MouseLeftButtonDown="DragCorner">
         <Button x:Name="Expand" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="White" Margin="0,0,12,0" Content="Expand" Click="LeaveCorner" />
-        <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="White" Margin="0,0,16,0" Content="Hide" ToolTip="Your programs keep running. Click Sparedesk in the taskbar to bring this back." Click="HideCorner" />
+        <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="White" Margin="0,0,16,0" Content="Hide" ToolTip="Your programs keep running. Click OpenHive in the taskbar to bring this back." Click="HideCorner" />
         <TextBlock x:Name="CornerTime" Foreground="#A9BAB6" VerticalAlignment="Center" Margin="12,0" />
       </DockPanel>
       <Grid x:Name="StageArea" SizeChanged="FitStage">
@@ -202,6 +202,8 @@
             <TextBlock Style="{StaticResource Label}" Text="seconds" Margin="10,0,0,0" />
           </StackPanel>
           <TextBlock Text="Click the box and press the key that starts your macro. Backspace clears it. If it's empty, the schedule presses F1." Foreground="{StaticResource Soft}" TextWrapping="Wrap" LineHeight="20" Margin="0,8,0,0" />
+          <CheckBox x:Name="SoundBox" Content="Sound from the second desktop" Margin="0,24,0,0" />
+          <TextBlock Text="Changes the next time you press Start." Foreground="{StaticResource Soft}" TextWrapping="Wrap" LineHeight="20" Margin="0,4,0,0" />
         </StackPanel>
       </StackPanel>
     </ScrollViewer>

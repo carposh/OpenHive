@@ -1,4 +1,4 @@
-namespace Sparedesk;
+namespace OpenHive;
 
 public class Planner(Settings settings)
 {

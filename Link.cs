@@ -3,13 +3,13 @@ using System.IO;
 using System.IO.Pipes;
 using System.Text.Json;
 
-namespace Sparedesk;
+namespace OpenHive;
 
 public record Order(string[] Programs, int Key, int Delay);
 
 public class Link(string pipeName, int ownSession)
 {
-    public static readonly string PipeName = "Sparedesk-" + Environment.UserName;
+    public static readonly string PipeName = "OpenHive-" + Environment.UserName;
 
     StreamWriter? agent;
 

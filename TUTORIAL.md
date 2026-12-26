@@ -14,29 +14,36 @@ This covers the setup from start to finish and the problems we ran into along th
 
 ## Set it up
 
-On a slower PC you can use `Sparedesk-Lite.exe` instead. The steps are the same. The Natro picture fix below has only been tested with the normal version, at 1920 x 1080.
+On a slower PC you can use `OpenHive-Lite.exe` instead. The steps are the same. The Natro picture fix below has only been tested with the normal version, at 1920 x 1080.
 
 1. Install the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64).
-2. Download `Sparedesk.exe` from [Releases](../../releases/latest) and open it.
+2. Download `OpenHive.exe` from [Releases](../../releases/latest) and open it.
 3. Press **Start** and allow the administrator question. It only appears when second desktops need switching on.
 4. Enter your Windows password. A PIN doesn't work here.
 5. Open your game in the second desktop, then your macro, and start the macro.
 
 You can now use your own desktop as usual. The macro has its own mouse and keyboard.
 
-To get the window out of the way, click **Shrink to the corner**. **Hide** puts the corner view away too, and your programs keep running. Click Sparedesk in the taskbar to bring it back. The first time you hide it, check after a minute that your macro is still working.
+To get the window out of the way, click **Shrink to the corner**. **Hide** puts the corner view away too, and your programs keep running. Click OpenHive in the taskbar to bring it back. The first time you hide it, check after a minute that your macro is still working.
 
 ## Let it start by itself
 
-1. Press **Start** in Sparedesk, then open your game and macro in the second desktop. Leave the macro stopped.
-2. In Sparedesk, click **Show settings** and turn on **Run on a schedule**. Pick your hours and days.
-3. Leave **Only when I'm away** on if it should wait until your mouse and keyboard haven't been used for 5 minutes.
-4. Set **Macro start key** if your macro doesn't start with F1.
-5. Leave the PC awake and signed in, with Sparedesk open.
+This uses Natro Macro as the example. Do steps 1 to 4 once.
 
-When it has pressed the key, Sparedesk shows "Pressed F1 at" and the time.
+1. **Stop Windows asking about the macro file.** Windows warns about downloaded files, and that box would block an automatic start. First check that you downloaded the macro from its official page. Then, in the second desktop, open Natro's `START.bat`. When "Open File - Security Warning" appears, untick **Always ask before opening this file** and click **Run**. If the box appears again for AutoHotkey, do the same there.
+2. **Add your programs.** In OpenHive, under **Programs**, click **Add a program** and choose `START.bat`. You can add your game the same way.
+3. **Set the start key.** Click **Show settings**, click the **Macro start key** box and press the key that starts your macro. That's F1 in Natro. Raise the number of seconds if your macro needs longer to open.
+4. **Set the schedule.** Turn on **Run on a schedule** and pick your hours and days. Leave **Only when I'm away** on if it should wait until your mouse and keyboard haven't been used for 5 minutes.
+5. **Before you leave,** press **Start**, join the game in the second desktop and open the macro, but leave the macro stopped. Keep the PC awake and signed in, with OpenHive open.
 
-Open the second desktop before you leave. If Sparedesk has to open it while you're away, Windows may ask for your password and wait.
+When the schedule starts, OpenHive presses the key, hides itself and shows a Windows message. Click the message, or OpenHive in the taskbar, to see the corner view. **Expand** brings back the full window and shows "Pressed F1 at" and the time.
+
+Good to know:
+
+- If the second desktop is closed when the schedule starts, OpenHive opens it, hides it and opens your programs. Windows may ask for your password first and wait for you, so step 5 is safer.
+- Adding Roblox to your programs may only open its home screen, not your game. We haven't tested whether Natro joins the game by itself from there.
+- Windows doesn't pop up messages while Do Not Disturb is on.
+- When the schedule ends, OpenHive closes a desktop it opened itself. One you opened stays open.
 
 ## Windows won't accept your password
 
@@ -46,7 +53,7 @@ If the password is right but Windows still refuses it, your PC may be set to all
 2. Turn off the setting that only allows Windows Hello sign-in for Microsoft accounts.
 3. Lock your PC with Windows + L.
 4. On the sign-in screen, choose **Sign-in options**, then the key icon, and sign in once with your password.
-5. Press **Start** in Sparedesk again.
+5. Press **Start** in OpenHive again.
 
 If you just changed your Microsoft account password, step 4 matters most: this PC may not know the new password until you've signed in with it once.
 
@@ -60,7 +67,7 @@ Windows has a comfort setting called **Screen tint** that colors the whole scree
 
 1. In the second desktop, open **Settings > Accessibility > Screen tint** and turn it off.
 2. Check that **Color filters** and **Night light** are off too.
-3. If the color stays, press **Stop** and **Start** in Sparedesk.
+3. If the color stays, press **Stop** and **Start** in OpenHive.
 
 In our case, white text was captured as (220, 243, 229) with the tint and (247, 255, 249) without it. Natro allows a difference of only 2 to 5 for that text.
 
@@ -87,7 +94,7 @@ Natro reads this from Roblox's settings file, and that file can still hold an ol
 
 Useful if a game update breaks things again:
 
-1. Take the screenshot inside the second desktop and save it as PNG. A screenshot of the Sparedesk window is a compressed video picture, and its colors are not exact.
+1. Take the screenshot inside the second desktop and save it as PNG. A screenshot of the OpenHive window is a compressed video picture, and its colors are not exact.
 2. Don't send it through a chat app, which may compress it.
 3. Check the color of some plain white text first. If it's tinted, fix that before anything else.
 4. Compare the stored picture with the screenshot pixel by pixel. A few wrong pixels at the letter edges mean the text now looks different.

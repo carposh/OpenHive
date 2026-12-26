@@ -1,4 +1,6 @@
-# Sparedesk
+# OpenHive
+
+Formerly called Sparedesk.
 
 A free, open source Windows app that opens a second desktop in a window. The second desktop has its own mouse and keyboard, so a macro can run in there while you keep using your PC.
 
@@ -6,37 +8,41 @@ It was made for Bee Swarm Simulator (BSS) on Roblox: run Natro Macro or another 
 
 A free, open source alternative to Sidehive. Not affiliated with or endorsed by Sidehive.
 
-Sparedesk is not affiliated with Roblox, Bee Swarm Simulator or the Natro Team.
+OpenHive is not affiliated with Roblox, Bee Swarm Simulator or the Natro Team.
 
 ## What it does
 
 - Opens a second Windows desktop at 1920 x 1080, signed in as you.
 - Opens the programs you choose in it.
 - Presses your macro's start key after a delay you set.
-- Runs on a schedule, on the days and hours you pick. It can wait until your mouse and keyboard haven't been used for 5 minutes. If you haven't chosen a start key, the schedule presses F1.
-- Shrinks to a small view in the corner of your screen. **Hide** puts that view away while your programs keep running, and a click on Sparedesk in the taskbar brings it back.
+- Runs on a schedule, on the days and hours you pick. It can wait until your mouse and keyboard haven't been used for 5 minutes. If you haven't chosen a start key, the schedule presses F1. Scheduled runs start hidden and show a Windows message.
+- Shrinks to a small view in the corner of your screen. **Hide** puts that view away while your programs keep running, and a click on OpenHive in the taskbar brings it back.
 
-## Sparedesk or Sparedesk Lite
+## OpenHive or OpenHive Lite
 
 Both have the same features. Lite is for slower PCs:
 
-| | Sparedesk | Sparedesk Lite |
+| | OpenHive | OpenHive Lite |
 |---|---|---|
 | Second desktop | 1920 x 1080 | 1366 x 768, about half the pixels for your game to draw |
 | Wallpaper and menu animations in the second desktop | On | Off |
-| Sparedesk's own window | Drawn by the graphics card | Drawn without it, which uses less memory |
+| OpenHive's own window | Drawn by the graphics card | Drawn without it, which uses less memory |
 
 Lite is new and hasn't been tried with a running macro yet. If your macro can't find things on the smaller screen, use the normal version. Only run one of them at a time.
+
+## Sound
+
+Sound from the second desktop is off. To hear it, turn on **Sound from the second desktop** under **Show settings**. It changes the next time you press Start.
 
 ## What you need
 
 - Windows 11 Pro, 64-bit. That is the only edition it has been tested on.
 - The [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64).
-- Your Windows password. Windows asks for it when the second desktop opens, and a PIN doesn't work there. Sparedesk never sees or stores it.
+- Your Windows password. Windows asks for it when the second desktop opens, and a PIN doesn't work there. OpenHive never sees or stores it.
 
 ## How to use it
 
-1. Download `Sparedesk.exe` or `Sparedesk-Lite.exe` from [Releases](../../releases/latest) and open it. The file isn't signed, so Windows may show a warning.
+1. Download `OpenHive.exe` or `OpenHive-Lite.exe` from [Releases](../../releases/latest) and open it. The file isn't signed, so Windows may show a warning.
 2. Press **Start**. The first time, Windows asks for administrator permission to switch on second desktops.
 3. Enter your Windows password when Windows asks.
 4. Open your game and your macro in the second desktop, or add them under **Programs** so they open by themselves.
@@ -45,11 +51,13 @@ Lite is new and hasn't been tried with a running macro yet. If your macro can't 
 
 ## Running on a schedule
 
-Turn on **Run on a schedule** under **Show settings**. The PC has to be awake and signed in, with Sparedesk open.
+Turn on **Run on a schedule** under **Show settings**. The PC has to be awake and signed in, with OpenHive open.
 
-Windows may ask for your password when the second desktop opens. The safest way to run while you're away is to press Start and open your game and macro before you leave. When the schedule begins, Sparedesk presses the start key in the desktop that is already open. It doesn't close a desktop you opened yourself when the schedule ends.
+Windows may ask for your password when the second desktop opens. The safest way to run while you're away is to press Start and open your game and macro before you leave. When the schedule begins, OpenHive presses the start key in the desktop that is already open, hides itself and shows a Windows message. It doesn't close a desktop you opened yourself when the schedule ends.
 
 If the start key also stops your macro, leave the macro stopped until the schedule starts it.
+
+Windows may also warn about downloaded macro files and block an automatic start. The [tutorial](TUTORIAL.md#let-it-start-by-itself) shows how to stop that, step by step.
 
 ## Tutorial and Natro fix
 
@@ -63,10 +71,10 @@ If the start key also stops your macro, leave the macro stopped until the schedu
 
 ## Undo the Windows change
 
-Sparedesk switches on a Windows feature called child sessions. To switch it off again, run this in a terminal opened as administrator, in the folder with the app:
+OpenHive switches on a Windows feature called child sessions. To switch it off again, run this in a terminal opened as administrator, in the folder with the app:
 
 ```powershell
-.\Sparedesk.exe --disable
+.\OpenHive.exe --disable
 ```
 
 ## Build it yourself
@@ -78,9 +86,9 @@ dotnet publish -c Release -o dist
 dotnet publish -c Release -p:Lite=true -o dist
 ```
 
-The second command builds Sparedesk Lite.
+The second command builds OpenHive Lite.
 
-`Sparedesk.exe --selftest` runs the built-in checks and writes the result to `sparedesk-selftest.txt` in your temp folder.
+`OpenHive.exe --selftest` runs the built-in checks and writes the result to `openhive-selftest.txt` in your temp folder.
 
 ## License
 

@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace Sparedesk;
+namespace OpenHive;
 
 [ComImport, Guid("302d8188-0052-4807-806a-362b628f9ac5"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IExtendedSettings
@@ -35,6 +35,9 @@ class SecondDesktop() : AxHost("8b918b82-7985-4c24-89df-c33ad2bbfbcd")
     public const int PixelsHigh = 1080;
 #endif
 
+    const int PlayHere = 0;
+    const int NoSound = 2;
+
     ConnectionPointCookie? cookie;
 
     public event Action? Opened;
@@ -45,13 +48,13 @@ class SecondDesktop() : AxHost("8b918b82-7985-4c24-89df-c33ad2bbfbcd")
 
     protected override void DetachSink() => cookie?.Disconnect();
 
-    public void Open()
+    public void Open(bool sound)
     {
-        Prepare();
+        Prepare(sound);
         ((dynamic)GetOcx()!).Connect();
     }
 
-    public bool Prepare()
+    public bool Prepare(bool sound)
     {
         if (!IsHandleCreated) CreateHandle();
         dynamic control = GetOcx()!;
@@ -60,6 +63,7 @@ class SecondDesktop() : AxHost("8b918b82-7985-4c24-89df-c33ad2bbfbcd")
         control.DesktopHeight = PixelsHigh;
         control.ColorDepth = 32;
         control.SecuredSettings3.KeyboardHookMode = 0;
+        control.SecuredSettings3.AudioRedirectionMode = sound ? PlayHere : NoSound;
         var options = control.AdvancedSettings9;
         options.SmartSizing = true;
         options.EnableCredSspSupport = true;
@@ -76,6 +80,8 @@ class SecondDesktop() : AxHost("8b918b82-7985-4c24-89df-c33ad2bbfbcd")
         extended.GetProperty("ConnectToChildSession", out var isChild);
         return isChild is true && cookie != null;
     }
+
+    public bool HasSound => ((dynamic)GetOcx()!).SecuredSettings3.AudioRedirectionMode == PlayHere;
 
     public void Disconnect()
     {

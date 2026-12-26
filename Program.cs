@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 
-namespace Sparedesk;
+namespace OpenHive;
 
 public static class Program
 {
@@ -71,11 +71,17 @@ static class SelfTest
         Check("scheduled key is F1 unless another is chosen", new Settings().ScheduledKey == 0x70 && new Settings { StartKey = 0x75 }.ScheduledKey == 0x75);
         Check("away time can be read", Native.Unused >= TimeSpan.Zero && Native.Unused < TimeSpan.FromDays(25));
 
-        var folder = Directory.CreateTempSubdirectory("sparedesk").FullName;
+        var folder = Directory.CreateTempSubdirectory("openhive").FullName;
+        var earlier = Path.Combine(folder, "earlier.json");
+        var current = Path.Combine(folder, "current.json");
+        File.WriteAllText(earlier, "{\"StartKey\":117}");
+        Check("settings from the earlier name are kept", Settings.Load(current, earlier).StartKey == 117);
+        File.WriteAllText(current, "{\"StartKey\":118}");
+        Check("newer settings win", Settings.Load(current, earlier).StartKey == 118);
         var marker = Path.Combine(folder, "ran.txt");
         var script = Path.Combine(folder, "macro.bat");
         File.WriteAllText(script, $"@echo ran>>\"{marker}\"\r\n@exit\r\n");
-        var pipe = "Sparedesk-test-" + Environment.ProcessId;
+        var pipe = "OpenHive-test-" + Environment.ProcessId;
         var link = new Link(pipe, 1);
         var said = new List<string>();
         link.AgentSaid += said.Add;
@@ -98,10 +104,11 @@ static class SelfTest
         using (var desktop = new SecondDesktop())
         {
             form.Controls.Add(desktop);
-            Check("remote desktop control accepts the child session settings", desktop.Prepare());
+            Check("remote desktop control accepts the child session settings", desktop.Prepare(false));
+            Check("sound is off unless switched on", !new Settings().Sound && !desktop.HasSound && desktop.Prepare(true) && desktop.HasSound);
         }
 
-        File.WriteAllLines(Path.Combine(Path.GetTempPath(), "sparedesk-selftest.txt"), log);
+        File.WriteAllLines(Path.Combine(Path.GetTempPath(), "openhive-selftest.txt"), log);
         return log.Any(l => l.StartsWith("FAIL")) ? 1 : 0;
     }
 }

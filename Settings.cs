@@ -3,7 +3,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Sparedesk;
+namespace OpenHive;
 
 public class Settings
 {
@@ -13,6 +13,7 @@ public class Settings
     public string To { get; set; } = "07:00";
     public bool[] Days { get; set; } = [true, true, true, true, true, true, true];
     public bool OnlyWhenAway { get; set; } = true;
+    public bool Sound { get; set; }
     public int StartKey { get; set; }
     public int StartKeyDelay { get; set; } = 30;
 
@@ -21,17 +22,25 @@ public class Settings
     [JsonIgnore]
     public int ScheduledKey => StartKey == 0 ? F1 : StartKey;
 
-    static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Sparedesk", "settings.json");
+    static readonly string FilePath = PathFor("OpenHive");
+    static readonly string EarlierNamePath = PathFor("Sparedesk");
 
-    public static Settings Load()
+    static string PathFor(string app) => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), app, "settings.json");
+
+    public static Settings Load() => Load(FilePath, EarlierNamePath);
+
+    public static Settings Load(params string[] paths)
     {
-        try
+        foreach (var path in paths.Where(File.Exists))
         {
-            var loaded = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath));
-            if (loaded is { Programs: not null, Days.Length: 7 } && IsTime(loaded.From) && IsTime(loaded.To)) return loaded;
+            try
+            {
+                var loaded = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path));
+                if (loaded is { Programs: not null, Days.Length: 7 } && IsTime(loaded.From) && IsTime(loaded.To)) return loaded;
+            }
+            catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { }
         }
-        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { }
         return new Settings();
     }
 

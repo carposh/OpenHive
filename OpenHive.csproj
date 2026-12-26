@@ -10,14 +10,15 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <StartupObject>Sparedesk.Program</StartupObject>
+    <StartupObject>OpenHive.Program</StartupObject>
     <ApplicationIcon>icon.ico</ApplicationIcon>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <DebugType>none</DebugType>
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Lite)' == 'true'">
-    <AssemblyName>Sparedesk-Lite</AssemblyName>
+    <AssemblyName>OpenHive-Lite</AssemblyName>
+    <AssemblyTitle>OpenHive Lite</AssemblyTitle>
     <DefineConstants>$(DefineConstants);LITE</DefineConstants>
     <IntermediateOutputPath>obj\lite\</IntermediateOutputPath>
   </PropertyGroup>

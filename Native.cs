@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
 
-namespace Sparedesk;
+namespace OpenHive;
 
 static class Native
 {

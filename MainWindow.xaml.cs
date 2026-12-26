@@ -10,7 +10,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
-namespace Sparedesk;
+namespace OpenHive;
 
 public record ProgramRow(string Path)
 {
@@ -36,6 +36,7 @@ public partial class MainWindow : Window
     bool startedBySchedule;
     bool closeWhenDone;
     bool isInCorner;
+    bool cornerOnReturn;
     string? note;
     string pressed = "";
     Rect normalBounds;
@@ -45,7 +46,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 #if LITE
-        Title = "Sparedesk Lite";
+        Title = "OpenHive Lite";
 #endif
         planner = new Planner(settings);
         var names = CultureInfo.GetCultureInfo("en-US").DateTimeFormat;
@@ -70,11 +71,14 @@ public partial class MainWindow : Window
         AwayBox.IsChecked = settings.OnlyWhenAway;
         AwayBox.Checked += SaveSettings;
         AwayBox.Unchecked += SaveSettings;
+        SoundBox.IsChecked = settings.Sound;
+        SoundBox.Checked += SaveSettings;
+        SoundBox.Unchecked += SaveSettings;
         ShowPrograms();
 
         link.AgentConnected += SendPrograms;
         link.AgentSaid += Hear;
-        link.OpenedAgain += () => { if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); };
+        link.OpenedAgain += BringBack;
         link.Listen();
 
         planner.Refresh(DateTime.Now);
@@ -100,11 +104,13 @@ public partial class MainWindow : Window
             {
                 planner.Done();
                 link.Press(settings.ScheduledKey);
+                HideForSchedule();
+                Notify($"Your schedule started. {KeyInterop.KeyFromVirtualKey(settings.ScheduledKey)} was sent to the second desktop, which keeps running hidden. Click to show it.");
             }
         }
 
         if (phase == Phase.Running && !link.HasAgent && note == null && DateTime.Now - openedAt > TimeSpan.FromMinutes(1))
-            note = "Your programs didn't open by themselves. Open Sparedesk once inside the second desktop and they will.";
+            note = "Your programs didn't open by themselves. Open OpenHive once inside the second desktop and they will.";
         if (phase == Phase.Closing && DateTime.Now - closingSince > TimeSpan.FromSeconds(20)) desktop?.Disconnect();
         ShowState();
     }
@@ -142,10 +148,10 @@ public partial class MainWindow : Window
         {
             if (!Native.IsSwitchedOn && !await SwitchOnAsAdmin())
             {
-                Finish("Sparedesk needs your permission to switch on second desktops in Windows. Press Start to try again.");
+                Finish("OpenHive needs your permission to switch on second desktops in Windows. Press Start to try again.");
                 return;
             }
-            Registry.SetValue(RunOnceKey, "Sparedesk", $"\"{Environment.ProcessPath}\" --agent");
+            Registry.SetValue(RunOnceKey, "OpenHive", $"\"{Environment.ProcessPath}\" --agent");
             Registry.SetValue(ClientKey, "RemoteDesktop_SuppressWhenMinimized", 2);
             desktop = new SecondDesktop();
             desktop.Opened += () =>
@@ -154,6 +160,9 @@ public partial class MainWindow : Window
                 openedAt = DateTime.Now;
                 Native.KeepAwake(true);
                 ShowState();
+                if (!startedBySchedule) return;
+                HideForSchedule();
+                Notify("Your schedule started. The second desktop is open and hidden. Click to show it.");
             };
             desktop.Closed += Finish;
             Empty.Visibility = Visibility.Collapsed;
@@ -161,7 +170,7 @@ public partial class MainWindow : Window
             Host.Child = desktop;
             FitStage(null, null);
             UpdateLayout();
-            desktop.Open();
+            desktop.Open(settings.Sound);
         }
         catch (Exception e) when (e is COMException or InvalidOperationException or UnauthorizedAccessException or IOException)
         {
@@ -192,7 +201,7 @@ public partial class MainWindow : Window
     static void ForgetRunOnce()
     {
         using var key = Registry.CurrentUser.OpenSubKey(RunOnceKey["HKEY_CURRENT_USER\\".Length..], true);
-        key?.DeleteValue("Sparedesk", false);
+        key?.DeleteValue("OpenHive", false);
     }
 
     void CloseDesktop()
@@ -211,6 +220,8 @@ public partial class MainWindow : Window
     void Finish(string? problem)
     {
         if (phase == Phase.Closing) problem = null;
+        if (startedBySchedule && problem != null) Notify("Your schedule couldn't run. " + problem);
+        cornerOnReturn = false;
         phase = Phase.Ready;
         note = problem;
         startedBySchedule = false;
@@ -237,7 +248,7 @@ public partial class MainWindow : Window
             Phase.Running => $"For {length}. {pressed}Stop closes everything in the second desktop.",
             Phase.Closing => "Closing the programs in the second desktop.",
             _ when planner.IsWaiting => "Starts once this PC has been left alone for 5 minutes.",
-            _ when settings.ScheduleOn => $"Starts at {settings.From} on the days you chose. Keep Sparedesk open.",
+            _ when settings.ScheduleOn => $"Starts at {settings.From} on the days you chose. Keep OpenHive open.",
             _ => "Your own desktop stays as it is.",
         };
         CornerTime.Text = $"{State.Text} {(phase == Phase.Running ? length : "")}";
@@ -254,7 +265,7 @@ public partial class MainWindow : Window
         Host.Height = SecondDesktop.PixelsHigh * scale;
     }
 
-    void EnterCorner(object sender, RoutedEventArgs e)
+    void EnterCorner(object? sender, RoutedEventArgs? e)
     {
         isInCorner = true;
         normalState = WindowState;
@@ -284,6 +295,43 @@ public partial class MainWindow : Window
         MinHeight = 560;
         (Left, Top, Width, Height) = (normalBounds.X, normalBounds.Y, normalBounds.Width, normalBounds.Height);
         if (WindowState != WindowState.Minimized) WindowState = normalState;
+    }
+
+    void HideForSchedule()
+    {
+        cornerOnReturn = true;
+        WindowState = WindowState.Minimized;
+    }
+
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        if (!cornerOnReturn || WindowState == WindowState.Minimized) return;
+        cornerOnReturn = false;
+        if (!isInCorner) EnterCorner(null, null);
+    }
+
+    void Notify(string text)
+    {
+        var message = new System.Windows.Forms.NotifyIcon
+        {
+            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
+            Text = Title,
+            Visible = true,
+        };
+        message.BalloonTipClosed += (_, _) => message.Dispose();
+        message.BalloonTipClicked += (_, _) =>
+        {
+            message.Dispose();
+            BringBack();
+        };
+        message.ShowBalloonTip(10_000, Title, text, System.Windows.Forms.ToolTipIcon.None);
+    }
+
+    void BringBack()
+    {
+        if (WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(this);
+        Activate();
     }
 
     void HideCorner(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -329,6 +377,7 @@ public partial class MainWindow : Window
     {
         settings.ScheduleOn = ScheduleBox.IsChecked == true;
         settings.OnlyWhenAway = AwayBox.IsChecked == true;
+        settings.Sound = SoundBox.IsChecked == true;
         if (Settings.IsTime(FromBox.Text)) settings.From = FromBox.Text;
         if (Settings.IsTime(ToBox.Text)) settings.To = ToBox.Text;
         if (int.TryParse(DelayBox.Text, out var delay) && delay >= 0) settings.StartKeyDelay = delay;
@@ -364,7 +413,7 @@ public partial class MainWindow : Window
         if (phase == Phase.Ready) return;
         e.Cancel = true;
         if (closeWhenDone) return;
-        var answer = MessageBox.Show(this, "Closing Sparedesk also closes everything in the second desktop. Close it?", "Sparedesk",
+        var answer = MessageBox.Show(this, "Closing OpenHive also closes everything in the second desktop. Close it?", "OpenHive",
             MessageBoxButton.YesNo, MessageBoxImage.None, MessageBoxResult.No);
         if (answer != MessageBoxResult.Yes) return;
         closeWhenDone = true;
