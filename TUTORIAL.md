@@ -31,7 +31,7 @@ To get the window out of the way, click **Shrink to the corner**. **Hide** puts 
 This uses Natro Macro as the example. Do steps 1 to 4 once.
 
 1. **Stop Windows asking about the macro file.** Windows warns about downloaded files, and that box would block an automatic start. First check that you downloaded the macro from its official page. Then, in the second desktop, open Natro's `START.bat`. When "Open File - Security Warning" appears, untick **Always ask before opening this file** and click **Run**. If the box appears again for AutoHotkey, do the same there.
-2. **Add your programs.** In OpenHive, under **Programs**, click **Add a program** and choose `START.bat`. You can add your game the same way.
+2. **Add your programs.** In OpenHive, under **Programs**, click **Add a program** and choose `START.bat`. With Natro, don't add Roblox too: Roblox opens on its home screen, and Natro then thinks you're already in the game.
 3. **Set the start key.** Click **Show settings**, click the **Macro start key** box and press the key that starts your macro. That's F1 in Natro. Raise the number of seconds if your macro needs longer to open.
 4. **Set the schedule.** Turn on **Run on a schedule** and pick your hours and days. Leave **Only when I'm away** on if it should wait until your mouse and keyboard haven't been used for 5 minutes.
 5. **Before you leave,** press **Start**, join the game in the second desktop and open the macro, but leave the macro stopped. Keep the PC awake and signed in, with OpenHive open.
@@ -41,7 +41,7 @@ When the schedule starts, OpenHive presses the key, hides itself and shows a Win
 Good to know:
 
 - If the second desktop is closed when the schedule starts, OpenHive opens it, hides it and opens your programs. Windows may ask for your password first and wait for you, so step 5 is safer.
-- Adding Roblox to your programs may only open its home screen, not your game. We haven't tested whether Natro joins the game by itself from there.
+- If Roblox is completely closed when Natro starts, Natro opens Bee Swarm by itself. It uses the private server link in its settings, or a public server if there is none. If Roblox is open on its home screen, it doesn't join.
 - Windows doesn't pop up messages while Do Not Disturb is on.
 - When the schedule ends, OpenHive closes a desktop it opened itself. One you opened stays open.
 
@@ -74,6 +74,8 @@ In our case, white text was captured as (220, 243, 229) with the tint and (247, 
 ## Natro: "Unable to detect in-game GUI offset"
 
 Natro looks for the word "Pollen" at the top of the game. In v1.1.2 its stored picture of that word no longer matches, so this can appear even when your settings are right. The [picture fix](natro-fix) solves it.
+
+The warning also appears if you start Natro while Roblox is on its home screen or still loading, because the word isn't there yet. Either join Bee Swarm and wait until you can see the Pollen counter, or close Roblox completely and let Natro open the game. If you run on a schedule, remove Roblox from OpenHive's program list.
 
 ## Natro keeps resetting
 
