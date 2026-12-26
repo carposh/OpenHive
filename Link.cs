@@ -81,6 +81,7 @@ public class Link(string pipeName, int ownSession)
 public static class Agent
 {
     static readonly TimeSpan SettleTime = TimeSpan.FromSeconds(2);
+    static readonly TimeSpan NatroWait = TimeSpan.FromSeconds(30);
 
     public static bool Run(string pipeName, int session, int firstWait, bool stay)
     {
@@ -100,10 +101,10 @@ public static class Agent
                 while (reader.ReadLine() is { } line)
                 {
                     if (line == "logoff") Native.LogOffHere();
-                    else if (line.StartsWith("press ")) Press(int.Parse(line[6..]), writer);
+                    else if (line.StartsWith("press ")) Press(int.Parse(line[6..]), writer, stay);
                     else if (JsonSerializer.Deserialize<Order>(line) is { } order && order.Run != lastRun)
                     {
-                        Launch(lastRun == null ? order : order with { Programs = [] }, writer);
+                        Launch(lastRun == null ? order : order with { Programs = [] }, writer, stay);
                         lastRun = order.Run;
                     }
                 }
@@ -116,7 +117,7 @@ public static class Agent
         }
     }
 
-    static void Launch(Order order, StreamWriter reply)
+    static void Launch(Order order, StreamWriter reply, bool helpNatro)
     {
         foreach (var program in order.Programs)
         {
@@ -142,9 +143,23 @@ public static class Agent
                 }
                 Thread.Sleep(250);
             }
-            Press(order.Key, reply);
+            Press(order.Key, reply, helpNatro);
         });
     }
 
-    static void Press(int key, StreamWriter reply) => reply.WriteLine((Native.PressKey((ushort)key) ? "pressed " : "blocked ") + key);
+    static void Press(int key, StreamWriter reply, bool helpNatro)
+    {
+        var isPressed = Native.PressKey((ushort)key);
+        if (helpNatro) Task.Run(MakeSureNatroStarted);
+        reply.WriteLine((isPressed ? "pressed " : "blocked ") + key);
+    }
+
+    static void MakeSureNatroStarted()
+    {
+        var latest = DateTime.Now + NatroWait;
+        while (Native.FindNatro() == IntPtr.Zero && DateTime.Now < latest) Thread.Sleep(250);
+        Thread.Sleep(SettleTime);
+        var natro = Native.FindNatro();
+        if (natro != IntPtr.Zero) Native.StartNatro(natro);
+    }
 }

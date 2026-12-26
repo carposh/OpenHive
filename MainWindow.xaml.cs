@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
@@ -23,6 +24,10 @@ public partial class MainWindow : Window
 
     const string RunOnceKey = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce";
     const string ClientKey = @"HKEY_CURRENT_USER\Software\Microsoft\Terminal Server Client";
+
+    const double StageRatio = 16.0 / 9;
+    const double UsualStage = 1120;
+    const double SmallestStage = 800;
 
     readonly Settings settings = Settings.Load();
     readonly Link link = new(Link.PipeName, Process.GetCurrentProcess().SessionId);
@@ -52,6 +57,8 @@ public partial class MainWindow : Window
 #if LITE
         Title = "OpenHive Lite";
 #endif
+        VersionLine.Text = $"{Title} {typeof(MainWindow).Assembly.GetName().Version!.ToString(3)}";
+        Loaded += (_, _) => FitWindow();
         planner = new Planner(settings);
         var names = CultureInfo.GetCultureInfo("en-US").DateTimeFormat;
         for (var i = 0; i < 7; i++)
@@ -288,6 +295,52 @@ public partial class MainWindow : Window
         Host.Height = SecondDesktop.PixelsHigh * scale;
     }
 
+    Size Surroundings()
+    {
+        var inside = (FrameworkElement)Content;
+        return new Size(ActualWidth - inside.ActualWidth + Side.Width, ActualHeight - inside.ActualHeight);
+    }
+
+    void FitWindow()
+    {
+        var around = Surroundings();
+        var room = SystemParameters.WorkArea;
+        var wide = Math.Min(UsualStage, Math.Min(room.Width * 0.95 - around.Width, (room.Height * 0.95 - around.Height) * StageRatio));
+        var width = Math.Max(MinWidth, wide + around.Width);
+        var height = Math.Max(MinHeight, wide / StageRatio + around.Height);
+        Left += (Width - width) / 2;
+        Top += (Height - height) / 2;
+        (Width, Height) = (width, height);
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        ((HwndSource)PresentationSource.FromVisual(this)).AddHook(KeepRatio);
+    }
+
+    IntPtr KeepRatio(IntPtr window, int message, IntPtr edge, IntPtr bounds, ref bool handled)
+    {
+        const int sizing = 0x214;
+        if (message != sizing || isInCorner) return IntPtr.Zero;
+        var zoom = PresentationSource.FromVisual(this)!.CompositionTarget.TransformToDevice.M11;
+        var around = Surroundings();
+        var (aroundWide, aroundHigh) = (around.Width * zoom, around.Height * zoom);
+        var area = Marshal.PtrToStructure<Native.Area>(bounds);
+        var isHeightDragged = edge is Native.TopEdge or Native.BottomEdge;
+        var wide = isHeightDragged ? (area.Bottom - area.Top - aroundHigh) * StageRatio : area.Right - area.Left - aroundWide;
+        wide = Math.Clamp(wide, SmallestStage * zoom, Math.Max(SmallestStage * zoom, SecondDesktop.PixelsWide));
+        var width = (int)Math.Round(wide + aroundWide);
+        var height = (int)Math.Round(wide / StageRatio + aroundHigh);
+        if (edge is Native.LeftEdge or Native.TopLeftEdge or Native.BottomLeftEdge) area.Left = area.Right - width;
+        else area.Right = area.Left + width;
+        if (edge is Native.TopEdge or Native.TopLeftEdge or Native.TopRightEdge) area.Top = area.Bottom - height;
+        else area.Bottom = area.Top + height;
+        Marshal.StructureToPtr(area, bounds, false);
+        handled = true;
+        return 1;
+    }
+
     void EnterCorner(object? sender, RoutedEventArgs? e)
     {
         isInCorner = true;
@@ -315,7 +368,7 @@ public partial class MainWindow : Window
         CornerBar.Visibility = Visibility.Collapsed;
         Side.Visibility = Visibility.Visible;
         MinWidth = 860;
-        MinHeight = 560;
+        MinHeight = 450;
         (Left, Top, Width, Height) = (normalBounds.X, normalBounds.Y, normalBounds.Width, normalBounds.Height);
         if (WindowState != WindowState.Minimized) WindowState = normalState;
     }

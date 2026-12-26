@@ -81,6 +81,10 @@ If an app still opens, it's probably set to start for every user of the PC. You 
 
 ## The macro opens but doesn't start
 
+In versions before 1.4.5, the F1 press sometimes got lost, so Natro Macro opened but never started. Get the newest version first: OpenHive now also sends Natro its own start message, which doesn't use the keyboard. The version is shown at the bottom of the side panel.
+
+If it still doesn't start:
+
 1. Look at the panel in OpenHive. It should say that it's pressing F1 as soon as your macro is ready, and then "Pressed F1 at" and the time.
 2. Check **Macro start key** under **Show settings**. It must match your macro's own start key.
 3. Close OpenHive with **Stop** or the X, not with Task Manager. Otherwise the second desktop keeps running in the background.

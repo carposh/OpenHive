@@ -45,6 +45,37 @@ static class Native
         }
     }
 
+    public const int LeftEdge = 1;
+    public const int TopEdge = 3;
+    public const int TopLeftEdge = 4;
+    public const int TopRightEdge = 5;
+    public const int BottomEdge = 6;
+    public const int BottomLeftEdge = 7;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Area
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern IntPtr FindWindow(string className, string title);
+
+    [DllImport("user32.dll")]
+    static extern bool PostMessage(IntPtr window, uint message, IntPtr first, IntPtr second);
+
+    public static IntPtr FindNatro() => FindWindow("AutoHotkeyGUI", "Natro Macro");
+
+    public static void StartNatro(IntPtr window)
+    {
+        const uint natroCommand = 0x5550;
+        const int start = 1;
+        PostMessage(window, natroCommand, start, IntPtr.Zero);
+    }
+
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
 
