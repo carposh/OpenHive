@@ -14,13 +14,13 @@ public class Settings
     public bool[] Days { get; set; } = [true, true, true, true, true, true, true];
     public bool OnlyWhenAway { get; set; } = true;
     public bool Sound { get; set; }
-    public int StartKey { get; set; }
+    [JsonPropertyName("MacroKey")]
+    public int StartKey { get; set; } = F1;
+    [JsonPropertyName("StartKey"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int EarlierStartKey { get; set; }
     public int StartKeyDelay { get; set; } = 30;
 
     const int F1 = 0x70;
-
-    [JsonIgnore]
-    public int ScheduledKey => StartKey == 0 ? F1 : StartKey;
 
     static readonly string FilePath = PathFor("OpenHive");
     static readonly string EarlierNamePath = PathFor("Sparedesk");
@@ -37,7 +37,11 @@ public class Settings
             try
             {
                 var loaded = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path));
-                if (loaded is { Programs: not null, Days.Length: 7 } && IsTime(loaded.From) && IsTime(loaded.To)) return loaded;
+                if (loaded is { Programs: not null, Days.Length: 7 } && IsTime(loaded.From) && IsTime(loaded.To))
+                {
+                    if (loaded.EarlierStartKey != 0) (loaded.StartKey, loaded.EarlierStartKey) = (loaded.EarlierStartKey, 0);
+                    return loaded;
+                }
             }
             catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { }
         }

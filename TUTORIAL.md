@@ -7,6 +7,8 @@ This covers the setup from start to finish and the problems we ran into along th
 - [Windows won't accept your password](#windows-wont-accept-your-password)
 - [The Windows key and screenshots go to the wrong desktop](#the-windows-key-and-screenshots-go-to-the-wrong-desktop)
 - [Everything looks slightly green or yellow](#everything-looks-slightly-green-or-yellow)
+- [Other apps open in the second desktop](#other-apps-open-in-the-second-desktop)
+- [The macro opens but doesn't start](#the-macro-opens-but-doesnt-start)
 - [Natro: "Unable to detect in-game GUI offset"](#natro-unable-to-detect-in-game-gui-offset)
 - [Natro keeps resetting](#natro-keeps-resetting)
 - [Natro says the graphics quality is wrong](#natro-says-the-graphics-quality-is-wrong)
@@ -32,7 +34,7 @@ This uses Natro Macro as the example. Do steps 1 to 4 once.
 
 1. **Stop Windows asking about the macro file.** Windows warns about downloaded files, and that box would block an automatic start. First check that you downloaded the macro from its official page. Then, in the second desktop, open Natro's `START.bat`. When "Open File - Security Warning" appears, untick **Always ask before opening this file** and click **Run**. If the box appears again for AutoHotkey, do the same there.
 2. **Add your programs.** In OpenHive, under **Programs**, click **Add a program** and choose `START.bat`. With Natro, don't add Roblox too: Roblox opens on its home screen, and Natro then thinks you're already in the game. If you've already added it, click **Remove** next to **Roblox Player** under **Programs** and keep **START**.
-3. **Set the start key.** Click **Show settings**, click the **Macro start key** box and press the key that starts your macro. That's F1 in Natro. Raise the number of seconds if your macro needs longer to open.
+3. **Check the start key.** OpenHive presses F1 as soon as your macro is ready, or after 30 seconds at most. That's right for Natro. For another macro, click **Show settings**, click the **Macro start key** box and press its key. Raise the number of seconds if your macro needs longer to open.
 4. **Set the schedule.** Turn on **Run on a schedule** and pick your hours and days. Leave **Only when I'm away** on if it should wait until your mouse and keyboard haven't been used for 5 minutes.
 5. **Before you leave,** press **Start**, join the game in the second desktop and open the macro, but leave the macro stopped. Keep the PC awake and signed in, with OpenHive open.
 
@@ -41,7 +43,7 @@ When the schedule starts, OpenHive presses the key, hides itself and shows a Win
 Good to know:
 
 - If the second desktop is closed when the schedule starts, OpenHive opens it, hides it and opens your programs. Windows may ask for your password first and wait for you, so step 5 is safer.
-- If Roblox is completely closed when Natro starts, Natro should open Bee Swarm by itself. We haven't seen a full automatic join yet, so watch it once. It uses the private server link in its settings, or a public server if there is none. If Roblox is open on its home screen, it doesn't join.
+- If Roblox is completely closed when Natro starts, Natro opens Bee Swarm by itself. In our test that took 22 seconds. It uses the private server link in its settings, or a public server if there is none. If Roblox is open on its home screen, it doesn't join.
 - Windows doesn't pop up messages while Do Not Disturb is on.
 - When the schedule ends, OpenHive closes a desktop it opened itself. One you opened stays open.
 
@@ -70,6 +72,18 @@ Windows has a comfort setting called **Screen tint** that colors the whole scree
 3. If the color stays, press **Stop** and **Start** in OpenHive.
 
 In our case, white text was captured as (220, 243, 229) with the tint and (247, 255, 249) without it. Natro allows a difference of only 2 to 5 for that text.
+
+## Other apps open in the second desktop
+
+Opening the second desktop signs in to Windows again, so Windows would open your startup apps a second time. OpenHive 1.4 and later hold back the ones for your user account during that sign-in and switch them on again about a minute later. For that minute, Task Manager shows them as disabled.
+
+If an app still opens, it's probably set to start for every user of the PC. You can turn it off in **Task Manager > Startup apps**, but then it won't start with your PC either.
+
+## The macro opens but doesn't start
+
+1. Look at the panel in OpenHive. It should say that it's pressing F1 as soon as your macro is ready, and then "Pressed F1 at" and the time.
+2. Check **Macro start key** under **Show settings**. It must match your macro's own start key.
+3. Close OpenHive with **Stop** or the X, not with Task Manager. Otherwise the second desktop keeps running in the background.
 
 ## Natro: "Unable to detect in-game GUI offset"
 

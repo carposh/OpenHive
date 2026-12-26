@@ -197,11 +197,11 @@
           <TextBlock Text="Macro start key" Margin="0,24,0,8" />
           <StackPanel Orientation="Horizontal">
             <TextBox x:Name="KeyBox" Width="84" IsReadOnly="True" IsReadOnlyCaretVisible="False" PreviewKeyDown="PickKey" AutomationProperties.Name="Macro start key" />
-            <TextBlock Style="{StaticResource Label}" Text="after" Margin="10,0" />
+            <TextBlock Style="{StaticResource Label}" Text="within" Margin="10,0" />
             <TextBox x:Name="DelayBox" Width="52" MaxLength="4" LostFocus="SaveSettings" AutomationProperties.Name="Seconds to wait" />
             <TextBlock Style="{StaticResource Label}" Text="seconds" Margin="10,0,0,0" />
           </StackPanel>
-          <TextBlock Text="Click the box and press the key that starts your macro. Backspace clears it. If it's empty, the schedule presses F1." Foreground="{StaticResource Soft}" TextWrapping="Wrap" LineHeight="20" Margin="0,8,0,0" />
+          <TextBlock Text="OpenHive presses this as soon as your macro is ready. Click the box to choose another key, or press Backspace for none." Foreground="{StaticResource Soft}" TextWrapping="Wrap" LineHeight="20" Margin="0,8,0,0" />
           <CheckBox x:Name="SoundBox" Content="Sound from the second desktop" Margin="0,24,0,0" />
           <TextBlock Text="Changes the next time you press Start." Foreground="{StaticResource Soft}" TextWrapping="Wrap" LineHeight="20" Margin="0,4,0,0" />
         </StackPanel>

@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     readonly Settings settings = Settings.Load();
     readonly Link link = new(Link.PipeName, Process.GetCurrentProcess().SessionId);
     readonly Planner planner;
+    readonly StartupApps startupApps = new();
     readonly ToggleButton[] days = new ToggleButton[7];
 
     SecondDesktop? desktop;
@@ -37,8 +38,11 @@ public partial class MainWindow : Window
     bool closeWhenDone;
     bool isInCorner;
     bool cornerOnReturn;
+    DateTime putBackAt = DateTime.MaxValue;
     string? note;
     string pressed = "";
+    string run = "";
+    int keyOnItsWay;
     Rect normalBounds;
     WindowState normalState;
 
@@ -76,6 +80,8 @@ public partial class MainWindow : Window
         SoundBox.Unchecked += SaveSettings;
         ShowPrograms();
 
+        startupApps.PutBack();
+        Application.Current.SessionEnding += (_, _) => startupApps.PutBack();
         link.AgentConnected += SendPrograms;
         link.AgentSaid += Hear;
         link.OpenedAgain += BringBack;
@@ -90,6 +96,11 @@ public partial class MainWindow : Window
 
     void Tick()
     {
+        if (DateTime.Now >= putBackAt)
+        {
+            putBackAt = DateTime.MaxValue;
+            startupApps.PutBack();
+        }
         var hasEnded = planner.Tick(DateTime.Now);
         if (hasEnded && startedBySchedule && phase is Phase.Running or Phase.Opening) CloseDesktop();
         if (planner.IsDue(Native.Unused))
@@ -103,15 +114,16 @@ public partial class MainWindow : Window
             else if (phase == Phase.Running && link.HasAgent)
             {
                 planner.Done();
-                link.Press(settings.ScheduledKey);
+                if (settings.StartKey != 0) link.Press(settings.StartKey);
                 HideForSchedule();
-                Notify($"Your schedule started. {KeyInterop.KeyFromVirtualKey(settings.ScheduledKey)} was sent to the second desktop, which keeps running hidden. Click to show it.");
+                Notify("Your schedule started. The second desktop keeps running hidden. Click to show it.");
             }
         }
 
         if (phase == Phase.Running && !link.HasAgent && note == null && DateTime.Now - openedAt > TimeSpan.FromMinutes(1))
             note = "Your programs didn't open by themselves. Open OpenHive once inside the second desktop and they will.";
         if (phase == Phase.Closing && DateTime.Now - closingSince > TimeSpan.FromSeconds(20)) desktop?.Disconnect();
+        if (phase == Phase.Closing && DateTime.Now - closingSince > TimeSpan.FromSeconds(30)) Finish(null);
         ShowState();
     }
 
@@ -121,6 +133,7 @@ public partial class MainWindow : Window
         if (word[0] == "failed") note = $"{word[1]} didn't open. Check that the file still exists.";
         if (word[0] is not ("pressed" or "blocked")) return;
         var key = KeyInterop.KeyFromVirtualKey(int.Parse(word[1]));
+        keyOnItsWay = 0;
         pressed = word[0] == "pressed" ? $"Pressed {key} at {DateTime.Now:HH:mm}. " : $"Windows blocked {key} at {DateTime.Now:HH:mm}. ";
     }
 
@@ -142,6 +155,8 @@ public partial class MainWindow : Window
     {
         note = null;
         pressed = "";
+        keyOnItsWay = 0;
+        run = Guid.NewGuid().ToString();
         phase = Phase.Opening;
         ShowState();
         try
@@ -153,11 +168,13 @@ public partial class MainWindow : Window
             }
             Registry.SetValue(RunOnceKey, "OpenHive", $"\"{Environment.ProcessPath}\" --agent");
             Registry.SetValue(ClientKey, "RemoteDesktop_SuppressWhenMinimized", 2);
+            startupApps.HoldBack();
             desktop = new SecondDesktop();
             desktop.Opened += () =>
             {
                 phase = Phase.Running;
                 openedAt = DateTime.Now;
+                putBackAt = openedAt.AddMinutes(3);
                 Native.KeepAwake(true);
                 ShowState();
                 if (!startedBySchedule) return;
@@ -195,7 +212,10 @@ public partial class MainWindow : Window
     void SendPrograms()
     {
         ForgetRunOnce();
-        link.Send(new Order([.. settings.Programs], startedBySchedule ? settings.ScheduledKey : settings.StartKey, settings.StartKeyDelay));
+        if (putBackAt != DateTime.MaxValue) putBackAt = DateTime.Now.AddMinutes(1);
+        var key = startedBySchedule || settings.Programs.Count > 0 ? settings.StartKey : 0;
+        keyOnItsWay = key;
+        link.Send(new Order([.. settings.Programs], key, settings.StartKeyDelay, run));
     }
 
     static void ForgetRunOnce()
@@ -226,6 +246,8 @@ public partial class MainWindow : Window
         note = problem;
         startedBySchedule = false;
         Native.KeepAwake(false);
+        putBackAt = DateTime.MaxValue;
+        startupApps.PutBack();
         ForgetRunOnce();
         if (isInCorner) LeaveCorner(null, null);
         Host.Child = null;
@@ -245,6 +267,7 @@ public partial class MainWindow : Window
         Detail.Text = note ?? phase switch
         {
             Phase.Opening => "Windows may ask for your permission, then for your password.",
+            Phase.Running when keyOnItsWay != 0 => $"Pressing {KeyInterop.KeyFromVirtualKey(keyOnItsWay)} as soon as your macro is ready, or after {settings.StartKeyDelay} seconds at most. Keep this open.",
             Phase.Running => $"For {length}. {pressed}Stop closes everything in the second desktop.",
             Phase.Closing => "Closing the programs in the second desktop.",
             _ when planner.IsWaiting => "Starts once this PC has been left alone for 5 minutes.",
@@ -330,6 +353,8 @@ public partial class MainWindow : Window
 
     void BringBack()
     {
+        closeWhenDone = false;
+        Show();
         if (WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(this);
         Activate();
     }
@@ -413,10 +438,16 @@ public partial class MainWindow : Window
         if (phase == Phase.Ready) return;
         e.Cancel = true;
         if (closeWhenDone) return;
-        var answer = MessageBox.Show(this, "Closing OpenHive also closes everything in the second desktop. Close it?", "OpenHive",
-            MessageBoxButton.YesNo, MessageBoxImage.None, MessageBoxResult.No);
-        if (answer != MessageBoxResult.Yes) return;
+        if (phase != Phase.Closing && MessageBox.Show(this, "Closing OpenHive also closes everything in the second desktop. Close it?", "OpenHive",
+            MessageBoxButton.YesNo, MessageBoxImage.None, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (phase == Phase.Ready) Dispatcher.BeginInvoke(Close);
+        else CloseOutOfSight();
+    }
+
+    void CloseOutOfSight()
+    {
         closeWhenDone = true;
+        Hide();
         CloseDesktop();
     }
 }

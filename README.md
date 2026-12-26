@@ -14,8 +14,8 @@ OpenHive is not affiliated with Roblox, Bee Swarm Simulator or the Natro Team.
 
 - Opens a second Windows desktop at 1920 x 1080, signed in as you.
 - Opens the programs you choose in it.
-- Presses your macro's start key after a delay you set.
-- Runs on a schedule, on the days and hours you pick. It can wait until your mouse and keyboard haven't been used for 5 minutes. If you haven't chosen a start key, the schedule presses F1. Scheduled runs start hidden and show a Windows message.
+- Presses your macro's start key as soon as the macro is ready, or after 30 seconds at most. That's F1, unless you change it.
+- Runs on a schedule, on the days and hours you pick. It can wait until your mouse and keyboard haven't been used for 5 minutes. Scheduled runs start hidden and show a Windows message.
 - Shrinks to a small view in the corner of your screen. **Hide** puts that view away while your programs keep running, and a click on OpenHive in the taskbar brings it back.
 
 ## OpenHive or OpenHive Lite
@@ -28,11 +28,15 @@ Both have the same features. Lite is for slower PCs:
 | Wallpaper and menu animations in the second desktop | On | Off |
 | OpenHive's own window | Drawn by the graphics card | Drawn without it, which uses less memory |
 
-Lite is new and hasn't been tried with a running macro yet. If your macro can't find things on the smaller screen, use the normal version. Only run one of them at a time.
+Lite is new. Natro Macro starts and joins the game in it, but we haven't tested it for long. If your macro can't find things on the smaller screen, use the normal version. Only run one of them at a time.
 
 ## Sound
 
 Sound from the second desktop is off. To hear it, turn on **Sound from the second desktop** under **Show settings**. It changes the next time you press Start.
+
+## Your startup apps
+
+Opening the second desktop signs in to Windows again, which would open your startup apps a second time. OpenHive holds back the ones that start for your user account, and switches them on again about a minute later. They still start with your PC as usual. If you want one of them in the second desktop, add it under **Programs**. Apps installed to start for every user may still open.
 
 ## What you need
 

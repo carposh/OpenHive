@@ -45,6 +45,20 @@ static class Native
         }
     }
 
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
+
+    [DllImport("user32.dll")]
+    public static extern bool UnregisterHotKey(IntPtr window, int id);
+
+    public static bool IsClaimed(int key)
+    {
+        const int alreadyRegistered = 1409;
+        if (!RegisterHotKey(IntPtr.Zero, 1, 0, (uint)key)) return Marshal.GetLastWin32Error() == alreadyRegistered;
+        UnregisterHotKey(IntPtr.Zero, 1);
+        return false;
+    }
+
     [DllImport("kernel32.dll")]
     static extern uint SetThreadExecutionState(uint state);
 

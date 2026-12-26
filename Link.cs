@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace OpenHive;
 
-public record Order(string[] Programs, int Key, int Delay);
+public record Order(string[] Programs, int Key, int Delay, string Run);
 
 public class Link(string pipeName, int ownSession)
 {
@@ -80,10 +80,12 @@ public class Link(string pipeName, int ownSession)
 
 public static class Agent
 {
+    static readonly TimeSpan SettleTime = TimeSpan.FromSeconds(2);
+
     public static bool Run(string pipeName, int session, int firstWait, bool stay)
     {
         var wait = firstWait;
-        var hasLaunched = false;
+        string? lastRun = null;
         while (true)
         {
             try
@@ -99,10 +101,10 @@ public static class Agent
                 {
                     if (line == "logoff") Native.LogOffHere();
                     else if (line.StartsWith("press ")) Press(int.Parse(line[6..]), writer);
-                    else if (!hasLaunched)
+                    else if (JsonSerializer.Deserialize<Order>(line) is { } order && order.Run != lastRun)
                     {
-                        hasLaunched = true;
-                        Launch(JsonSerializer.Deserialize<Order>(line)!, writer);
+                        Launch(lastRun == null ? order : order with { Programs = [] }, writer);
+                        lastRun = order.Run;
                     }
                 }
             }
@@ -128,9 +130,18 @@ public static class Agent
             }
         }
         if (order.Key == 0) return;
-        Task.Run(async () =>
+        Task.Run(() =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(order.Delay));
+            var latest = DateTime.Now.AddSeconds(order.Delay);
+            while (DateTime.Now < latest)
+            {
+                if (Native.IsClaimed(order.Key))
+                {
+                    Thread.Sleep(SettleTime);
+                    break;
+                }
+                Thread.Sleep(250);
+            }
             Press(order.Key, reply);
         });
     }

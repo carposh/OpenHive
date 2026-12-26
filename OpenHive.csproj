@@ -12,7 +12,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <StartupObject>OpenHive.Program</StartupObject>
     <ApplicationIcon>icon.ico</ApplicationIcon>
-    <Version>1.3.0</Version>
+    <Version>1.4.3</Version>
     <DebugType>none</DebugType>
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
   </PropertyGroup>
