@@ -59,6 +59,8 @@ If the start key also stops your macro, leave the macro stopped until the schedu
 
 Windows may also warn about downloaded macro files and block an automatic start. The [tutorial](TUTORIAL.md#let-it-start-by-itself) shows how to stop that, step by step.
 
+**Using Natro Macro?** Under **Programs**, click **Remove** next to **Roblox Player** and keep **START**. If Roblox is open on its home screen, Natro thinks you're already in the game and shows the GUI offset warning.
+
 ## Tutorial and Natro fix
 
 - [Tutorial](TUTORIAL.md): full setup, and fixes for the problems we ran into.
