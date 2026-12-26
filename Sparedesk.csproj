@@ -12,9 +12,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <StartupObject>Sparedesk.Program</StartupObject>
     <ApplicationIcon>icon.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <DebugType>none</DebugType>
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Lite)' == 'true'">
+    <AssemblyName>Sparedesk-Lite</AssemblyName>
+    <DefineConstants>$(DefineConstants);LITE</DefineConstants>
+    <IntermediateOutputPath>obj\lite\</IntermediateOutputPath>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />

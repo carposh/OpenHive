@@ -14,7 +14,19 @@ Sparedesk is not affiliated with Roblox, Bee Swarm Simulator or the Natro Team.
 - Opens the programs you choose in it.
 - Presses your macro's start key after a delay you set.
 - Runs on a schedule, on the days and hours you pick. It can wait until your mouse and keyboard haven't been used for 5 minutes. If you haven't chosen a start key, the schedule presses F1.
-- Shrinks to a small view in the corner of your screen.
+- Shrinks to a small view in the corner of your screen. **Hide** puts that view away while your programs keep running, and a click on Sparedesk in the taskbar brings it back.
+
+## Sparedesk or Sparedesk Lite
+
+Both have the same features. Lite is for slower PCs:
+
+| | Sparedesk | Sparedesk Lite |
+|---|---|---|
+| Second desktop | 1920 x 1080 | 1366 x 768, about half the pixels for your game to draw |
+| Wallpaper and menu animations in the second desktop | On | Off |
+| Sparedesk's own window | Drawn by the graphics card | Drawn without it, which uses less memory |
+
+Lite is new and hasn't been tried with a running macro yet. If your macro can't find things on the smaller screen, use the normal version. Only run one of them at a time.
 
 ## What you need
 
@@ -24,7 +36,7 @@ Sparedesk is not affiliated with Roblox, Bee Swarm Simulator or the Natro Team.
 
 ## How to use it
 
-1. Download `Sparedesk.exe` from Releases and open it. The file isn't signed, so Windows may show a warning.
+1. Download `Sparedesk.exe` or `Sparedesk-Lite.exe` from [Releases](../../releases/latest) and open it. The file isn't signed, so Windows may show a warning.
 2. Press **Start**. The first time, Windows asks for administrator permission to switch on second desktops.
 3. Enter your Windows password when Windows asks.
 4. Open your game and your macro in the second desktop, or add them under **Programs** so they open by themselves.
@@ -63,7 +75,10 @@ With the .NET 8 SDK:
 
 ```powershell
 dotnet publish -c Release -o dist
+dotnet publish -c Release -p:Lite=true -o dist
 ```
+
+The second command builds Sparedesk Lite.
 
 `Sparedesk.exe --selftest` runs the built-in checks and writes the result to `sparedesk-selftest.txt` in your temp folder.
 

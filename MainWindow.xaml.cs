@@ -44,6 +44,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+#if LITE
+        Title = "Sparedesk Lite";
+#endif
         planner = new Planner(settings);
         var names = CultureInfo.GetCultureInfo("en-US").DateTimeFormat;
         for (var i = 0; i < 7; i++)
@@ -260,7 +263,7 @@ public partial class MainWindow : Window
         Side.Visibility = Visibility.Collapsed;
         CornerBar.Visibility = Visibility.Visible;
         WindowStyle = WindowStyle.None;
-        ResizeMode = ResizeMode.NoResize;
+        ResizeMode = ResizeMode.CanMinimize;
         Topmost = true;
         MinWidth = MinHeight = 0;
         Width = 400;
@@ -280,8 +283,10 @@ public partial class MainWindow : Window
         MinWidth = 860;
         MinHeight = 560;
         (Left, Top, Width, Height) = (normalBounds.X, normalBounds.Y, normalBounds.Width, normalBounds.Height);
-        WindowState = normalState;
+        if (WindowState != WindowState.Minimized) WindowState = normalState;
     }
+
+    void HideCorner(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
     void DragCorner(object sender, MouseButtonEventArgs e) => DragMove();
 

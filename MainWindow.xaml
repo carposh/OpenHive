@@ -148,6 +148,7 @@
     <DockPanel Background="{StaticResource Stage}">
       <DockPanel x:Name="CornerBar" DockPanel.Dock="Top" Height="30" Background="{StaticResource Ink}" Visibility="Collapsed" MouseLeftButtonDown="DragCorner">
         <Button x:Name="Expand" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="White" Margin="0,0,12,0" Content="Expand" Click="LeaveCorner" />
+        <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="White" Margin="0,0,16,0" Content="Hide" ToolTip="Your programs keep running. Click Sparedesk in the taskbar to bring this back." Click="HideCorner" />
         <TextBlock x:Name="CornerTime" Foreground="#A9BAB6" VerticalAlignment="Center" Margin="12,0" />
       </DockPanel>
       <Grid x:Name="StageArea" SizeChanged="FitStage">

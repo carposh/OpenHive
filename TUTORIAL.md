@@ -14,6 +14,8 @@ This covers the setup from start to finish and the problems we ran into along th
 
 ## Set it up
 
+On a slower PC you can use `Sparedesk-Lite.exe` instead. The steps are the same. The Natro picture fix below has only been tested with the normal version, at 1920 x 1080.
+
 1. Install the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64).
 2. Download `Sparedesk.exe` from [Releases](../../releases/latest) and open it.
 3. Press **Start** and allow the administrator question. It only appears when second desktops need switching on.
@@ -21,6 +23,8 @@ This covers the setup from start to finish and the problems we ran into along th
 5. Open your game in the second desktop, then your macro, and start the macro.
 
 You can now use your own desktop as usual. The macro has its own mouse and keyboard.
+
+To get the window out of the way, click **Shrink to the corner**. **Hide** puts the corner view away too, and your programs keep running. Click Sparedesk in the taskbar to bring it back. The first time you hide it, check after a minute that your macro is still working.
 
 ## Let it start by itself
 

@@ -16,6 +16,9 @@ public static class Program
         var firstWait = mode == "--agent" ? 60_000 : 300;
         if (Agent.Run(Link.PipeName, Process.GetCurrentProcess().SessionId, firstWait, true) || mode == "--agent") return 0;
 
+#if LITE
+        System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+#endif
         new System.Windows.Application().Run(new MainWindow());
         return 0;
     }

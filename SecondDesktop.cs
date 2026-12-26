@@ -26,8 +26,14 @@ public class DesktopEvents(Action connected, Action<int> disconnected) : IDeskto
 
 class SecondDesktop() : AxHost("8b918b82-7985-4c24-89df-c33ad2bbfbcd")
 {
+#if LITE
+    public const int PixelsWide = 1366;
+    public const int PixelsHigh = 768;
+    const int PlainLook = 0x1 | 0x2 | 0x4 | 0x20;
+#else
     public const int PixelsWide = 1920;
     public const int PixelsHigh = 1080;
+#endif
 
     ConnectionPointCookie? cookie;
 
@@ -61,6 +67,9 @@ class SecondDesktop() : AxHost("8b918b82-7985-4c24-89df-c33ad2bbfbcd")
         options.RedirectClipboard = false;
         options.RedirectDrives = false;
         options.RedirectPrinters = false;
+#if LITE
+        options.PerformanceFlags = PlainLook;
+#endif
         object yes = true;
         var extended = (IExtendedSettings)GetOcx()!;
         extended.PutProperty("ConnectToChildSession", ref yes);
