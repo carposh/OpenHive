@@ -1,0 +1,139 @@
+using System.Diagnostics;
+using System.IO;
+using System.IO.Pipes;
+using System.Text.Json;
+
+namespace Sparedesk;
+
+public record Order(string[] Programs, int Key, int Delay);
+
+public class Link(string pipeName, int ownSession)
+{
+    public static readonly string PipeName = "Sparedesk-" + Environment.UserName;
+
+    StreamWriter? agent;
+
+    public event Action? AgentConnected;
+    public event Action<string>? AgentSaid;
+    public event Action? OpenedAgain;
+
+    public bool HasAgent => agent != null;
+
+    public async void Listen()
+    {
+        while (true)
+        {
+            var pipe = new NamedPipeServerStream(pipeName, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances,
+                PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+            try
+            {
+                await pipe.WaitForConnectionAsync();
+                Serve(pipe);
+            }
+            catch (IOException)
+            {
+                pipe.Dispose();
+            }
+        }
+    }
+
+    async void Serve(NamedPipeServerStream pipe)
+    {
+        StreamWriter? writer = null;
+        try
+        {
+            using (pipe)
+            {
+                var reader = new StreamReader(pipe);
+                writer = new StreamWriter(pipe) { AutoFlush = true };
+                var isSame = await reader.ReadLineAsync() == ownSession.ToString();
+                await writer.WriteLineAsync(isSame ? "same" : "agent");
+                if (isSame)
+                {
+                    OpenedAgain?.Invoke();
+                    return;
+                }
+                agent = writer;
+                AgentConnected?.Invoke();
+                while (await reader.ReadLineAsync() is { } line) AgentSaid?.Invoke(line);
+            }
+        }
+        catch (IOException) { }
+        finally
+        {
+            if (agent == writer) agent = null;
+        }
+    }
+
+    public void Send(Order order) => Write(JsonSerializer.Serialize(order));
+
+    public void Press(int key) => Write("press " + key);
+
+    public void LogOff() => Write("logoff");
+
+    void Write(string line)
+    {
+        try { agent?.WriteLine(line); }
+        catch (IOException) { agent = null; }
+    }
+}
+
+public static class Agent
+{
+    public static bool Run(string pipeName, int session, int firstWait, bool stay)
+    {
+        var wait = firstWait;
+        var hasLaunched = false;
+        while (true)
+        {
+            try
+            {
+                using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.CurrentUserOnly | PipeOptions.Asynchronous);
+                pipe.Connect(wait);
+                var reader = new StreamReader(pipe);
+                var writer = new StreamWriter(pipe) { AutoFlush = true };
+                writer.WriteLine(session);
+                if (reader.ReadLine() != "agent") return true;
+                wait = Timeout.Infinite;
+                while (reader.ReadLine() is { } line)
+                {
+                    if (line == "logoff") Native.LogOffHere();
+                    else if (line.StartsWith("press ")) Press(int.Parse(line[6..]), writer);
+                    else if (!hasLaunched)
+                    {
+                        hasLaunched = true;
+                        Launch(JsonSerializer.Deserialize<Order>(line)!, writer);
+                    }
+                }
+            }
+            catch (TimeoutException) { return false; }
+            catch (IOException) when (wait == Timeout.Infinite) { }
+            catch (IOException) { return false; }
+            if (!stay) return true;
+            Thread.Sleep(2000);
+        }
+    }
+
+    static void Launch(Order order, StreamWriter reply)
+    {
+        foreach (var program in order.Programs)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(program) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(program) })?.Dispose();
+            }
+            catch (Exception e) when (e is System.ComponentModel.Win32Exception or FileNotFoundException)
+            {
+                reply.WriteLine("failed " + Path.GetFileNameWithoutExtension(program));
+            }
+        }
+        if (order.Key == 0) return;
+        Task.Run(async () =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(order.Delay));
+            Press(order.Key, reply);
+        });
+    }
+
+    static void Press(int key, StreamWriter reply) => reply.WriteLine((Native.PressKey((ushort)key) ? "pressed " : "blocked ") + key);
+}

@@ -1,0 +1,368 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Threading;
+using Microsoft.Win32;
+
+namespace Sparedesk;
+
+public record ProgramRow(string Path)
+{
+    public string Name => System.IO.Path.GetFileNameWithoutExtension(Path);
+}
+
+public partial class MainWindow : Window
+{
+    enum Phase { Ready, Opening, Running, Closing }
+
+    const string RunOnceKey = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce";
+    const string ClientKey = @"HKEY_CURRENT_USER\Software\Microsoft\Terminal Server Client";
+
+    readonly Settings settings = Settings.Load();
+    readonly Link link = new(Link.PipeName, Process.GetCurrentProcess().SessionId);
+    readonly Planner planner;
+    readonly ToggleButton[] days = new ToggleButton[7];
+
+    SecondDesktop? desktop;
+    Phase phase;
+    DateTime openedAt;
+    DateTime closingSince;
+    bool startedBySchedule;
+    bool closeWhenDone;
+    bool isInCorner;
+    string? note;
+    string pressed = "";
+    Rect normalBounds;
+    WindowState normalState;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        planner = new Planner(settings);
+        var names = CultureInfo.GetCultureInfo("en-US").DateTimeFormat;
+        for (var i = 0; i < 7; i++)
+        {
+            days[i] = new ToggleButton
+            {
+                Style = (Style)FindResource("Day"),
+                Content = names.DayNames[i][..1],
+                ToolTip = names.DayNames[i],
+                IsChecked = settings.Days[i],
+            };
+            System.Windows.Automation.AutomationProperties.SetName(days[i], names.DayNames[i]);
+            days[i].Checked += SaveSettings;
+            days[i].Unchecked += SaveSettings;
+            DayRow.Children.Add(days[i]);
+        }
+        ScheduleBox.IsChecked = settings.ScheduleOn;
+        ShowSettingValues();
+        ScheduleBox.Checked += SaveSettings;
+        ScheduleBox.Unchecked += SaveSettings;
+        AwayBox.IsChecked = settings.OnlyWhenAway;
+        AwayBox.Checked += SaveSettings;
+        AwayBox.Unchecked += SaveSettings;
+        ShowPrograms();
+
+        link.AgentConnected += SendPrograms;
+        link.AgentSaid += Hear;
+        link.OpenedAgain += () => { if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); };
+        link.Listen();
+
+        planner.Refresh(DateTime.Now);
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += (_, _) => Tick();
+        timer.Start();
+        ShowState();
+    }
+
+    void Tick()
+    {
+        var hasEnded = planner.Tick(DateTime.Now);
+        if (hasEnded && startedBySchedule && phase is Phase.Running or Phase.Opening) CloseDesktop();
+        if (planner.IsDue(Native.Unused))
+        {
+            if (phase == Phase.Ready)
+            {
+                planner.Done();
+                startedBySchedule = true;
+                OpenDesktop();
+            }
+            else if (phase == Phase.Running && link.HasAgent)
+            {
+                planner.Done();
+                link.Press(settings.ScheduledKey);
+            }
+        }
+
+        if (phase == Phase.Running && !link.HasAgent && note == null && DateTime.Now - openedAt > TimeSpan.FromMinutes(1))
+            note = "Your programs didn't open by themselves. Open Sparedesk once inside the second desktop and they will.";
+        if (phase == Phase.Closing && DateTime.Now - closingSince > TimeSpan.FromSeconds(20)) desktop?.Disconnect();
+        ShowState();
+    }
+
+    void Hear(string line)
+    {
+        var word = line.Split(' ', 2);
+        if (word[0] == "failed") note = $"{word[1]} didn't open. Check that the file still exists.";
+        if (word[0] is not ("pressed" or "blocked")) return;
+        var key = KeyInterop.KeyFromVirtualKey(int.Parse(word[1]));
+        pressed = word[0] == "pressed" ? $"Pressed {key} at {DateTime.Now:HH:mm}. " : $"Windows blocked {key} at {DateTime.Now:HH:mm}. ";
+    }
+
+    void Toggle(object sender, RoutedEventArgs e)
+    {
+        if (phase == Phase.Ready)
+        {
+            startedBySchedule = false;
+            OpenDesktop();
+        }
+        else
+        {
+            planner.Done();
+            CloseDesktop();
+        }
+    }
+
+    async void OpenDesktop()
+    {
+        note = null;
+        pressed = "";
+        phase = Phase.Opening;
+        ShowState();
+        try
+        {
+            if (!Native.IsSwitchedOn && !await SwitchOnAsAdmin())
+            {
+                Finish("Sparedesk needs your permission to switch on second desktops in Windows. Press Start to try again.");
+                return;
+            }
+            Registry.SetValue(RunOnceKey, "Sparedesk", $"\"{Environment.ProcessPath}\" --agent");
+            Registry.SetValue(ClientKey, "RemoteDesktop_SuppressWhenMinimized", 2);
+            desktop = new SecondDesktop();
+            desktop.Opened += () =>
+            {
+                phase = Phase.Running;
+                openedAt = DateTime.Now;
+                Native.KeepAwake(true);
+                ShowState();
+            };
+            desktop.Closed += Finish;
+            Empty.Visibility = Visibility.Collapsed;
+            Host.Visibility = Visibility.Visible;
+            Host.Child = desktop;
+            FitStage(null, null);
+            UpdateLayout();
+            desktop.Open();
+        }
+        catch (Exception e) when (e is COMException or InvalidOperationException or UnauthorizedAccessException or IOException)
+        {
+            Finish("The second desktop couldn't open. " + e.Message);
+        }
+    }
+
+    static async Task<bool> SwitchOnAsAdmin()
+    {
+        try
+        {
+            using var helper = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--enable") { UseShellExecute = true, Verb = "runas" })!;
+            await helper.WaitForExitAsync();
+            return helper.ExitCode == 0 && Native.IsSwitchedOn;
+        }
+        catch (Win32Exception)
+        {
+            return false;
+        }
+    }
+
+    void SendPrograms()
+    {
+        ForgetRunOnce();
+        link.Send(new Order([.. settings.Programs], startedBySchedule ? settings.ScheduledKey : settings.StartKey, settings.StartKeyDelay));
+    }
+
+    static void ForgetRunOnce()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(RunOnceKey["HKEY_CURRENT_USER\\".Length..], true);
+        key?.DeleteValue("Sparedesk", false);
+    }
+
+    void CloseDesktop()
+    {
+        if (phase == Phase.Closing) return;
+        phase = Phase.Closing;
+        closingSince = DateTime.Now;
+        if (!Native.LogOffChild())
+        {
+            if (link.HasAgent) link.LogOff();
+            else desktop?.Disconnect();
+        }
+        ShowState();
+    }
+
+    void Finish(string? problem)
+    {
+        if (phase == Phase.Closing) problem = null;
+        phase = Phase.Ready;
+        note = problem;
+        startedBySchedule = false;
+        Native.KeepAwake(false);
+        ForgetRunOnce();
+        if (isInCorner) LeaveCorner(null, null);
+        Host.Child = null;
+        Host.Visibility = Visibility.Collapsed;
+        Empty.Visibility = Visibility.Visible;
+        desktop?.Dispose();
+        desktop = null;
+        ShowState();
+        if (closeWhenDone) Close();
+    }
+
+    void ShowState()
+    {
+        var elapsed = DateTime.Now - openedAt;
+        var length = elapsed.TotalHours >= 1 ? $"{(int)elapsed.TotalHours} h {elapsed.Minutes} min" : $"{Math.Max(0, (int)elapsed.TotalMinutes)} min";
+        State.Text = phase switch { Phase.Opening => "Opening", Phase.Running => "Running", Phase.Closing => "Closing", _ => "Ready" };
+        Detail.Text = note ?? phase switch
+        {
+            Phase.Opening => "Windows may ask for your permission, then for your password.",
+            Phase.Running => $"For {length}. {pressed}Stop closes everything in the second desktop.",
+            Phase.Closing => "Closing the programs in the second desktop.",
+            _ when planner.IsWaiting => "Starts once this PC has been left alone for 5 minutes.",
+            _ when settings.ScheduleOn => $"Starts at {settings.From} on the days you chose. Keep Sparedesk open.",
+            _ => "Your own desktop stays as it is.",
+        };
+        CornerTime.Text = $"{State.Text} {(phase == Phase.Running ? length : "")}";
+        Go.Content = phase == Phase.Ready ? "Start" : "Stop";
+        Go.IsEnabled = phase is Phase.Ready or Phase.Running;
+        Shrink.Visibility = phase == Phase.Running ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void FitStage(object? sender, SizeChangedEventArgs? e)
+    {
+        var pixel = PresentationSource.FromVisual(this)?.CompositionTarget.TransformFromDevice.M11 ?? 1;
+        var scale = Math.Min(pixel, Math.Min(StageArea.ActualWidth / SecondDesktop.PixelsWide, StageArea.ActualHeight / SecondDesktop.PixelsHigh));
+        Host.Width = SecondDesktop.PixelsWide * scale;
+        Host.Height = SecondDesktop.PixelsHigh * scale;
+    }
+
+    void EnterCorner(object sender, RoutedEventArgs e)
+    {
+        isInCorner = true;
+        normalState = WindowState;
+        WindowState = WindowState.Normal;
+        normalBounds = new Rect(Left, Top, Width, Height);
+        Side.Visibility = Visibility.Collapsed;
+        CornerBar.Visibility = Visibility.Visible;
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        Topmost = true;
+        MinWidth = MinHeight = 0;
+        Width = 400;
+        Height = 225 + 30;
+        Left = SystemParameters.WorkArea.Right - Width - 16;
+        Top = SystemParameters.WorkArea.Bottom - Height - 16;
+    }
+
+    void LeaveCorner(object? sender, RoutedEventArgs? e)
+    {
+        isInCorner = false;
+        Topmost = false;
+        ResizeMode = ResizeMode.CanResize;
+        WindowStyle = WindowStyle.SingleBorderWindow;
+        CornerBar.Visibility = Visibility.Collapsed;
+        Side.Visibility = Visibility.Visible;
+        MinWidth = 860;
+        MinHeight = 560;
+        (Left, Top, Width, Height) = (normalBounds.X, normalBounds.Y, normalBounds.Width, normalBounds.Height);
+        WindowState = normalState;
+    }
+
+    void DragCorner(object sender, MouseButtonEventArgs e) => DragMove();
+
+    void AddProgram(object sender, RoutedEventArgs e)
+    {
+        var picker = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Add a program",
+            Filter = "Programs and macros|*.exe;*.lnk;*.ahk;*.bat;*.cmd|All files|*.*",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.StartMenu),
+            DereferenceLinks = false,
+            Multiselect = true,
+        };
+        if (picker.ShowDialog(this) != true) return;
+        settings.Programs.AddRange(picker.FileNames.Except(settings.Programs));
+        settings.Save();
+        ShowPrograms();
+    }
+
+    void RemoveProgram(object sender, RoutedEventArgs e)
+    {
+        settings.Programs.Remove(((ProgramRow)((Button)sender).Tag).Path);
+        settings.Save();
+        ShowPrograms();
+    }
+
+    void ShowPrograms()
+    {
+        ProgramList.ItemsSource = settings.Programs.Select(p => new ProgramRow(p)).ToList();
+        NoPrograms.Visibility = settings.Programs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void ToggleSettings(object sender, RoutedEventArgs e)
+    {
+        SettingsPart.Visibility = ShowSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        ShowSettings.Content = ShowSettings.IsChecked == true ? "Hide settings" : "Show settings";
+    }
+
+    void SaveSettings(object sender, RoutedEventArgs e)
+    {
+        settings.ScheduleOn = ScheduleBox.IsChecked == true;
+        settings.OnlyWhenAway = AwayBox.IsChecked == true;
+        if (Settings.IsTime(FromBox.Text)) settings.From = FromBox.Text;
+        if (Settings.IsTime(ToBox.Text)) settings.To = ToBox.Text;
+        if (int.TryParse(DelayBox.Text, out var delay) && delay >= 0) settings.StartKeyDelay = delay;
+        settings.Days = [.. days.Select(d => d.IsChecked == true)];
+        settings.Save();
+        planner.Refresh(DateTime.Now);
+        ShowSettingValues();
+        ShowState();
+    }
+
+    void ShowSettingValues()
+    {
+        FromBox.Text = settings.From;
+        ToBox.Text = settings.To;
+        DelayBox.Text = settings.StartKeyDelay.ToString();
+        KeyBox.Text = settings.StartKey == 0 ? "None" : KeyInterop.KeyFromVirtualKey(settings.StartKey).ToString();
+        SchedulePart.Visibility = settings.ScheduleOn ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void PickKey(object sender, KeyEventArgs e)
+    {
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (key == Key.Tab) return;
+        e.Handled = true;
+        settings.StartKey = key == Key.Back ? 0 : KeyInterop.VirtualKeyFromKey(key);
+        settings.Save();
+        ShowSettingValues();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (phase == Phase.Ready) return;
+        e.Cancel = true;
+        if (closeWhenDone) return;
+        var answer = MessageBox.Show(this, "Closing Sparedesk also closes everything in the second desktop. Close it?", "Sparedesk",
+            MessageBoxButton.YesNo, MessageBoxImage.None, MessageBoxResult.No);
+        if (answer != MessageBoxResult.Yes) return;
+        closeWhenDone = true;
+        CloseDesktop();
+    }
+}

@@ -1,0 +1,61 @@
+# Sparedesk
+
+A free, open source Windows app that opens a second desktop in a window. The second desktop has its own mouse and keyboard, so a macro can run in there while you keep using your PC.
+
+## What it does
+
+- Opens a second Windows desktop at 1920 x 1080, signed in as you.
+- Opens the programs you choose in it.
+- Presses your macro's start key after a delay you set.
+- Runs on a schedule, on the days and hours you pick. It can wait until your mouse and keyboard haven't been used for 5 minutes. If you haven't chosen a start key, the schedule presses F1.
+- Shrinks to a small view in the corner of your screen.
+
+## What you need
+
+- Windows 11 Pro, 64-bit. That is the only edition it has been tested on.
+- The [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64).
+- Your Windows password. Windows asks for it when the second desktop opens, and a PIN doesn't work there. Sparedesk never sees or stores it.
+
+## How to use it
+
+1. Download `Sparedesk.exe` from Releases and open it. The file isn't signed, so Windows may show a warning.
+2. Press **Start**. The first time, Windows asks for administrator permission to switch on second desktops.
+3. Enter your Windows password when Windows asks.
+4. Open your game and your macro in the second desktop, or add them under **Programs** so they open by themselves.
+
+**Stop** closes everything in the second desktop.
+
+## Running on a schedule
+
+Turn on **Run on a schedule** under **Show settings**. The PC has to be awake and signed in, with Sparedesk open.
+
+Windows may ask for your password when the second desktop opens. The safest way to run while you're away is to press Start and open your game and macro before you leave. When the schedule begins, Sparedesk presses the start key in the desktop that is already open. It doesn't close a desktop you opened yourself when the schedule ends.
+
+If the start key also stops your macro, leave the macro stopped until the schedule starts it.
+
+## Good to know
+
+- Screen tint, color filters and night light can change colors in the second desktop. That can break macros that look for exact colors.
+- Some games don't allow macros. Check the rules of your game first.
+
+## Undo the Windows change
+
+Sparedesk switches on a Windows feature called child sessions. To switch it off again, run this in a terminal opened as administrator, in the folder with the app:
+
+```powershell
+.\Sparedesk.exe --disable
+```
+
+## Build it yourself
+
+With the .NET 8 SDK:
+
+```powershell
+dotnet publish -c Release -o dist
+```
+
+`Sparedesk.exe --selftest` runs the built-in checks and writes the result to `sparedesk-selftest.txt` in your temp folder.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
