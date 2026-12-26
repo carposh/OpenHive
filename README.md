@@ -33,6 +33,11 @@ Windows may ask for your password when the second desktop opens. The safest way 
 
 If the start key also stops your macro, leave the macro stopped until the schedule starts it.
 
+## Tutorial and Natro fix
+
+- [Tutorial](TUTORIAL.md): full setup, and fixes for the problems we ran into.
+- [Picture fix for Natro Macro v1.1.2](natro-fix): stops the GUI offset warning and the endless resetting.
+
 ## Good to know
 
 - Screen tint, color filters and night light can change colors in the second desktop. That can break macros that look for exact colors.
@@ -58,4 +63,4 @@ dotnet publish -c Release -o dist
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The files in `natro-fix` come from Natro Macro and stay under the [GNU GPL v3](natro-fix/LICENSE.md).
