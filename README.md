@@ -4,6 +4,8 @@ A free, open source Windows app that opens a second desktop in a window. The sec
 
 It was made for Bee Swarm Simulator (BSS) on Roblox: run Natro Macro or another Bee Swarm macro in the background, AFK or overnight, without it taking over your mouse. It works with other games and macros too.
 
+A free, open source alternative to Sidehive. Not affiliated with or endorsed by Sidehive.
+
 Sparedesk is not affiliated with Roblox, Bee Swarm Simulator or the Natro Team.
 
 ## What it does
