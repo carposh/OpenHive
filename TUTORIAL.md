@@ -9,6 +9,7 @@ This covers the setup from start to finish and the problems we ran into along th
 - [Everything looks slightly green or yellow](#everything-looks-slightly-green-or-yellow)
 - [Other apps open in the second desktop](#other-apps-open-in-the-second-desktop)
 - [The macro opens but doesn't start](#the-macro-opens-but-doesnt-start)
+- [Natro starts but does nothing ("No BSS Found")](#natro-starts-but-does-nothing-no-bss-found)
 - [Natro: "Unable to detect in-game GUI offset"](#natro-unable-to-detect-in-game-gui-offset)
 - [Natro keeps resetting](#natro-keeps-resetting)
 - [Natro says the graphics quality is wrong](#natro-says-the-graphics-quality-is-wrong)
@@ -88,6 +89,30 @@ If it still doesn't start:
 1. Look at the panel in OpenHive. It should say that it's pressing F1 as soon as your macro is ready, and then "Pressed F1 at" and the time.
 2. Check **Macro start key** under **Show settings**. It must match your macro's own start key.
 3. Close OpenHive with **Stop** or the X, not with Task Manager. Otherwise the second desktop keeps running in the background.
+
+## Natro starts but does nothing ("No BSS Found")
+
+Roblox opens and the game loads, but Natro just waits. Its log says "No BSS Found", or "Failed: Claim Hive Slot". You may also see a strip with Mem, CPU, GPU and Ping across the top of the game.
+
+When this happened to us, two Roblox settings were on. Turning both off fixed it:
+
+- **Performance Stats** is that strip. It covers the part of the game where Natro looks for its pictures. Natro can turn it off by itself, but not while it's still stuck joining the game.
+- **Fullscreen** should be off if you have Roblox from the Microsoft Store. Natro lists it as a wrong setting there.
+
+Click inside the game in the second desktop, then:
+
+1. If you see the strip, press **Ctrl+F7** to hide it.
+2. If Roblox fills the screen without a title bar, press **F11** to leave full screen.
+3. Stop the macro and start it again.
+
+If the keys don't help, change the settings file instead:
+
+1. Close Roblox completely. It can overwrite the file while it's open.
+2. Press **Windows+R**, paste `%LOCALAPPDATA%\RobloxPCGDK` and press Enter. If that folder doesn't exist, use `%LOCALAPPDATA%\Roblox`.
+3. Make a copy of `GlobalBasicSettings_13.xml`, then open the original in Notepad. The number in the name can be different.
+4. Find `PerformanceStatsVisible` and `Fullscreen`, change `true` to `false` on both lines, and save.
+
+Both desktops use the same Roblox settings, so this affects OpenHive and OpenHive Lite in the same way.
 
 ## Natro: "Unable to detect in-game GUI offset"
 
