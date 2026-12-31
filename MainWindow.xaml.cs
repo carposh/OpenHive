@@ -6,8 +6,10 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Forms.Integration;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
@@ -35,6 +37,7 @@ public partial class MainWindow : Window
     readonly StartupApps startupApps = new();
     readonly ToggleButton[] days = new ToggleButton[7];
 
+    WindowsFormsHost? host;
     SecondDesktop? desktop;
     Phase phase;
     DateTime openedAt;
@@ -43,6 +46,7 @@ public partial class MainWindow : Window
     bool closeWhenDone;
     bool isInCorner;
     bool cornerOnReturn;
+    bool soundWhenOpened;
     DateTime putBackAt = DateTime.MaxValue;
     string? note;
     string pressed = "";
@@ -164,6 +168,7 @@ public partial class MainWindow : Window
         pressed = "";
         keyOnItsWay = 0;
         run = Guid.NewGuid().ToString();
+        soundWhenOpened = settings.Sound;
         phase = Phase.Opening;
         ShowState();
         try
@@ -190,11 +195,10 @@ public partial class MainWindow : Window
             };
             desktop.Closed += Finish;
             Empty.Visibility = Visibility.Collapsed;
-            Host.Visibility = Visibility.Visible;
-            Host.Child = desktop;
+            Screen.Child = host = new WindowsFormsHost { Child = desktop };
             FitStage(null, null);
             UpdateLayout();
-            desktop.Open(settings.Sound);
+            desktop.Open(soundWhenOpened);
         }
         catch (Exception e) when (e is COMException or InvalidOperationException or UnauthorizedAccessException or IOException)
         {
@@ -257,13 +261,20 @@ public partial class MainWindow : Window
         startupApps.PutBack();
         ForgetRunOnce();
         if (isInCorner) LeaveCorner(null, null);
-        Host.Child = null;
-        Host.Visibility = Visibility.Collapsed;
         Empty.Visibility = Visibility.Visible;
-        desktop?.Dispose();
-        desktop = null;
+        CloseScreen();
         ShowState();
         if (closeWhenDone) Close();
+    }
+
+    void CloseScreen()
+    {
+        if (host == null) return;
+        host.Child = null;
+        Screen.Child = null;
+        host.Dispose();
+        desktop?.Dispose();
+        (host, desktop) = (null, null);
     }
 
     void ShowState()
@@ -273,26 +284,30 @@ public partial class MainWindow : Window
         State.Text = phase switch { Phase.Opening => "Opening", Phase.Running => "Running", Phase.Closing => "Closing", _ => "Ready" };
         Detail.Text = note ?? phase switch
         {
-            Phase.Opening => "Windows may ask for your permission, then for your password.",
+            Phase.Opening => "Windows may ask for permission, then for your Windows password. A PIN won't work.",
             Phase.Running when keyOnItsWay != 0 => $"Pressing {KeyInterop.KeyFromVirtualKey(keyOnItsWay)} as soon as your macro is ready, or after {settings.StartKeyDelay} seconds at most. Keep this open.",
-            Phase.Running => $"For {length}. {pressed}Stop closes everything in the second desktop.",
+            Phase.Running => $"{pressed}Stop closes everything in the second desktop.",
             Phase.Closing => "Closing the programs in the second desktop.",
             _ when planner.IsWaiting => "Starts once this PC has been left alone for 5 minutes.",
             _ when settings.ScheduleOn => $"Starts at {settings.From} on the days you chose. Keep OpenHive open.",
             _ => "Your own desktop stays as it is.",
         };
-        CornerTime.Text = $"{State.Text} {(phase == Phase.Running ? length : "")}";
+        Length.Text = phase == Phase.Running ? length : "";
+        CornerTime.Text = $"{State.Text} {Length.Text}";
+        Dot.Fill = (Brush)FindResource(note != null || phase is Phase.Opening or Phase.Closing ? "Busy" : phase == Phase.Running ? "Bright" : "Edge");
         Go.Content = phase == Phase.Ready ? "Start" : "Stop";
+        Go.Style = (Style)FindResource(phase == Phase.Ready ? "Main" : "Second");
         Go.IsEnabled = phase is Phase.Ready or Phase.Running;
         Shrink.Visibility = phase == Phase.Running ? Visibility.Visible : Visibility.Collapsed;
+        SoundNote.Visibility = phase == Phase.Ready || settings.Sound == soundWhenOpened ? Visibility.Collapsed : Visibility.Visible;
     }
 
     void FitStage(object? sender, SizeChangedEventArgs? e)
     {
         var pixel = PresentationSource.FromVisual(this)?.CompositionTarget.TransformFromDevice.M11 ?? 1;
         var scale = Math.Min(pixel, Math.Min(StageArea.ActualWidth / SecondDesktop.PixelsWide, StageArea.ActualHeight / SecondDesktop.PixelsHigh));
-        Host.Width = SecondDesktop.PixelsWide * scale;
-        Host.Height = SecondDesktop.PixelsHigh * scale;
+        Screen.Width = SecondDesktop.PixelsWide * scale;
+        Screen.Height = SecondDesktop.PixelsHigh * scale;
     }
 
     Size Surroundings()
@@ -317,6 +332,7 @@ public partial class MainWindow : Window
     {
         base.OnSourceInitialized(e);
         ((HwndSource)PresentationSource.FromVisual(this)).AddHook(KeepRatio);
+        Native.DarkenTitleBar(new WindowInteropHelper(this).Handle);
     }
 
     IntPtr KeepRatio(IntPtr window, int message, IntPtr edge, IntPtr bounds, ref bool handled)
@@ -445,12 +461,6 @@ public partial class MainWindow : Window
         NoPrograms.Visibility = settings.Programs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    void ToggleSettings(object sender, RoutedEventArgs e)
-    {
-        SettingsPart.Visibility = ShowSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        ShowSettings.Content = ShowSettings.IsChecked == true ? "Hide settings" : "Show settings";
-    }
-
     void SaveSettings(object sender, RoutedEventArgs e)
     {
         settings.ScheduleOn = ScheduleBox.IsChecked == true;
@@ -482,6 +492,18 @@ public partial class MainWindow : Window
         e.Handled = true;
         settings.StartKey = key == Key.Back ? 0 : KeyInterop.VirtualKeyFromKey(key);
         settings.Save();
+        ShowSettingValues();
+    }
+
+    void AskForKey(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        KeyBox.Text = "Press a key";
+        KeyHint.Visibility = Visibility.Visible;
+    }
+
+    void StopAskingForKey(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        KeyHint.Visibility = Visibility.Collapsed;
         ShowSettingValues();
     }
 

@@ -32,7 +32,7 @@ Lite is new. Natro Macro starts and joins the game in it, but we haven't tested 
 
 ## Sound
 
-Sound from the second desktop is off. To hear it, turn on **Sound from the second desktop** under **Show settings**. It changes the next time you press Start.
+Sound from the second desktop is off. To hear it, turn on **Sound from the second desktop**. It changes the next time you press Start.
 
 ## Your startup apps
 
@@ -55,7 +55,7 @@ Opening the second desktop signs in to Windows again, which would open your star
 
 ## Running on a schedule
 
-Turn on **Run on a schedule** under **Show settings**. The PC has to be awake and signed in, with OpenHive open.
+Turn on **Run on a schedule**. The PC has to be awake and signed in, with OpenHive open.
 
 Windows may ask for your password when the second desktop opens. The safest way to run while you're away is to press Start and open your game and macro before you leave. When the schedule begins, OpenHive presses the start key in the desktop that is already open, hides itself and shows a Windows message. It doesn't close a desktop you opened yourself when the schedule ends.
 

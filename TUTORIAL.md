@@ -35,7 +35,7 @@ This uses Natro Macro as the example. Do steps 1 to 4 once.
 
 1. **Stop Windows asking about the macro file.** Windows warns about downloaded files, and that box would block an automatic start. First check that you downloaded the macro from its official page. Then, in the second desktop, open Natro's `START.bat`. When "Open File - Security Warning" appears, untick **Always ask before opening this file** and click **Run**. If the box appears again for AutoHotkey, do the same there.
 2. **Add your programs.** In OpenHive, under **Programs**, click **Add a program** and choose `START.bat`. With Natro, don't add Roblox too: Roblox opens on its home screen, and Natro then thinks you're already in the game. If you've already added it, click **Remove** next to **Roblox Player** under **Programs** and keep **START**.
-3. **Check the start key.** OpenHive presses F1 as soon as your macro is ready, or after 30 seconds at most. That's right for Natro. For another macro, click **Show settings**, click the **Macro start key** box and press its key. Raise the number of seconds if your macro needs longer to open.
+3. **Check the start key.** OpenHive presses F1 as soon as your macro is ready, or after 30 seconds at most. That's right for Natro. For another macro, click the **Macro start key** box and press its key. Raise the number of seconds if your macro needs longer to open.
 4. **Set the schedule.** Turn on **Run on a schedule** and pick your hours and days. Leave **Only when I'm away** on if it should wait until your mouse and keyboard haven't been used for 5 minutes.
 5. **Before you leave,** press **Start**, join the game in the second desktop and open the macro, but leave the macro stopped. Keep the PC awake and signed in, with OpenHive open.
 
@@ -87,7 +87,7 @@ In versions before 1.4.5, the F1 press sometimes got lost, so Natro Macro opened
 If it still doesn't start:
 
 1. Look at the panel in OpenHive. It should say that it's pressing F1 as soon as your macro is ready, and then "Pressed F1 at" and the time.
-2. Check **Macro start key** under **Show settings**. It must match your macro's own start key.
+2. Check **Macro start key**. It must match your macro's own start key.
 3. Close OpenHive with **Stop** or the X, not with Task Manager. Otherwise the second desktop keeps running in the background.
 
 ## Natro starts but does nothing ("No BSS Found")
