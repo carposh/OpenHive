@@ -1,9 +1,5 @@
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
-using System.Windows;
-using System.Windows.Interop;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace OpenHive;
 
@@ -102,34 +98,9 @@ static class Native
         const int useDarkMode = 20;
         const int captionColor = 35;
         var yes = 1;
-        var blue = 0x775525;
+        var panel = 0x1F2218;
         DwmSetWindowAttribute(window, useDarkMode, ref yes, sizeof(int));
-        DwmSetWindowAttribute(window, captionColor, ref blue, sizeof(int));
-    }
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    struct FileInfo
-    {
-        public IntPtr Icon;
-        public int Index;
-        public uint Attributes;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Name;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string Kind;
-    }
-
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    static extern IntPtr SHGetFileInfo(string path, uint attributes, ref FileInfo info, int size, uint flags);
-
-    [DllImport("user32.dll")]
-    static extern bool DestroyIcon(IntPtr icon);
-
-    public static ImageSource? IconOf(string path)
-    {
-        const uint largeIcon = 0x100;
-        var info = new FileInfo();
-        if (SHGetFileInfo(path, 0, ref info, Marshal.SizeOf<FileInfo>(), largeIcon) == IntPtr.Zero || info.Icon == IntPtr.Zero) return null;
-        try { return Imaging.CreateBitmapSourceFromHIcon(info.Icon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions()); }
-        finally { DestroyIcon(info.Icon); }
+        DwmSetWindowAttribute(window, captionColor, ref panel, sizeof(int));
     }
 
     [DllImport("kernel32.dll")]

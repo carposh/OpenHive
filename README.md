@@ -13,7 +13,7 @@ OpenHive is not affiliated with Roblox, Bee Swarm Simulator or the Natro Team.
 ## What it does
 
 - Opens a second Windows desktop at 1920 x 1080, signed in as you.
-- Opens the programs you choose in it, from top to bottom. You can switch each one on or off.
+- Opens the programs you choose in it.
 - Presses your macro's start key as soon as the macro is ready, or after 30 seconds at most. That's F1, unless you change it.
 - Runs on a schedule, on the days and hours you pick. It can wait until your mouse and keyboard haven't been used for 5 minutes. Scheduled runs start hidden and show a Windows message.
 - Shrinks to a small view in the corner of your screen. **Hide** puts that view away while your programs keep running, and a click on OpenHive in the taskbar brings it back.
@@ -32,7 +32,7 @@ Lite is new. Natro Macro starts and joins the game in it, but we haven't tested 
 
 ## Sound
 
-Sound from the second desktop is off. To hear it, turn on **Sound from the second desktop** under **Settings**. It changes the next time you press Start.
+Sound from the second desktop is off. To hear it, turn on **Sound from the second desktop**. It changes the next time you press Start.
 
 ## Your startup apps
 
@@ -55,7 +55,7 @@ Opening the second desktop signs in to Windows again, which would open your star
 
 ## Running on a schedule
 
-Turn on **Run on a schedule** under **Settings**. The PC has to be awake and signed in, with OpenHive open.
+Turn on **Run on a schedule**. The PC has to be awake and signed in, with OpenHive open.
 
 Windows may ask for your password when the second desktop opens. The safest way to run while you're away is to press Start and open your game and macro before you leave. When the schedule begins, OpenHive presses the start key in the desktop that is already open, hides itself and shows a Windows message. It doesn't close a desktop you opened yourself when the schedule ends.
 
@@ -63,7 +63,7 @@ If the start key also stops your macro, leave the macro stopped until the schedu
 
 Windows may also warn about downloaded macro files and block an automatic start. The [tutorial](TUTORIAL.md#let-it-start-by-itself) shows how to stop that, step by step.
 
-**Using Natro Macro?** Under **Programs**, switch off **Roblox Player** and keep **START** on. If Roblox is open on its home screen, Natro thinks you're already in the game and shows the GUI offset warning.
+**Using Natro Macro?** Under **Programs**, click **Remove** next to **Roblox Player** and keep **START**. If Roblox is open on its home screen, Natro thinks you're already in the game and shows the GUI offset warning.
 
 ## Tutorial and Natro fix
 
