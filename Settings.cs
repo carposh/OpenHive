@@ -15,6 +15,7 @@ partial class OrderJson : JsonSerializerContext;
 public class Settings
 {
     public List<string> Programs { get; set; } = [];
+    public List<string> SwitchedOff { get; set; } = [];
     public bool ScheduleOn { get; set; }
     public string From { get; set; } = "22:00";
     public string To { get; set; } = "07:00";
@@ -26,6 +27,9 @@ public class Settings
     [JsonPropertyName("StartKey"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int EarlierStartKey { get; set; }
     public int StartKeyDelay { get; set; } = 30;
+
+    [JsonIgnore]
+    public IEnumerable<string> SwitchedOn => Programs.Where(p => !SwitchedOff.Contains(p));
 
     const int F1 = 0x70;
 
@@ -44,7 +48,7 @@ public class Settings
             try
             {
                 var loaded = JsonSerializer.Deserialize(File.ReadAllText(path), Json.Default.Settings);
-                if (loaded is { Programs: not null, Days.Length: 7 } && IsTime(loaded.From) && IsTime(loaded.To))
+                if (loaded is { Programs: not null, SwitchedOff: not null, Days.Length: 7 } && IsTime(loaded.From) && IsTime(loaded.To))
                 {
                     if (loaded.EarlierStartKey != 0) (loaded.StartKey, loaded.EarlierStartKey) = (loaded.EarlierStartKey, 0);
                     return loaded;

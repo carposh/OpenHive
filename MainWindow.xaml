@@ -2,66 +2,68 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="OpenHive" Icon="icon.ico" Width="1180" Height="700" MinWidth="860" MinHeight="450"
-        WindowStartupLocation="CenterScreen" Background="#18221F" Foreground="#E9F0EE"
+        WindowStartupLocation="CenterScreen" Background="#255577" Foreground="#FFF4D6"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True">
   <Window.Resources>
-    <SolidColorBrush x:Key="Stage" Color="#0D1412" />
-    <SolidColorBrush x:Key="Raised" Color="#283531" />
-    <SolidColorBrush x:Key="RaisedOver" Color="#33433E" />
-    <SolidColorBrush x:Key="Line" Color="#2C3935" />
-    <SolidColorBrush x:Key="Edge" Color="#647973" />
-    <SolidColorBrush x:Key="Text" Color="#E9F0EE" />
-    <SolidColorBrush x:Key="Soft" Color="#A0B2AD" />
-    <SolidColorBrush x:Key="Accent" Color="#127A67" />
-    <SolidColorBrush x:Key="AccentOver" Color="#0F6B5A" />
-    <SolidColorBrush x:Key="Bright" Color="#5CCDB2" />
-    <SolidColorBrush x:Key="Busy" Color="#E3B04B" />
+    <SolidColorBrush x:Key="Cream" Color="#FFF4D6" />
+    <SolidColorBrush x:Key="Soft" Color="#BDD3E2" />
+    <SolidColorBrush x:Key="Wood" Color="#E3B777" />
+    <SolidColorBrush x:Key="WoodEdge" Color="#B98545" />
+    <SolidColorBrush x:Key="Ink" Color="#38200A" />
+    <SolidColorBrush x:Key="Honey" Color="#FFB21A" />
+    <SolidColorBrush x:Key="HoneyOver" Color="#FFC652" />
+    <SolidColorBrush x:Key="Comb" Color="#17374D" />
+    <SolidColorBrush x:Key="Deep" Color="#10293B" />
+    <SolidColorBrush x:Key="Edge" Color="#7FA3BC" />
+    <SolidColorBrush x:Key="Line" Color="#3F6D8D" />
+    <FontFamily x:Key="Display">Bahnschrift, Segoe UI Semibold, Segoe UI</FontFamily>
 
     <Style x:Key="Focus">
       <Setter Property="Control.Template">
         <Setter.Value>
           <ControlTemplate>
-            <Rectangle Margin="-3" RadiusX="8" RadiusY="8" Stroke="{StaticResource Text}" StrokeThickness="2" />
+            <Rectangle Margin="-4" RadiusX="3" RadiusY="3" Stroke="{StaticResource Cream}" StrokeThickness="2" />
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
 
-    <Style x:Key="Second" TargetType="Button">
+    <Style x:Key="Main" TargetType="Button">
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
-      <Setter Property="Foreground" Value="{StaticResource Text}" />
-      <Setter Property="Background" Value="{StaticResource Raised}" />
-      <Setter Property="Height" Value="42" />
-      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+      <Setter Property="Background" Value="{StaticResource Honey}" />
+      <Setter Property="FontFamily" Value="{StaticResource Display}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="Height" Value="44" />
+      <Setter Property="MinWidth" Value="124" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
+            <DockPanel>
+              <Polygon DockPanel.Dock="Left" Points="0,22 16,0 16,44" Fill="{TemplateBinding Background}" />
+              <Polygon DockPanel.Dock="Right" Points="0,0 16,22 0,44" Fill="{TemplateBinding Background}" />
+              <Border Background="{TemplateBinding Background}" Margin="-1,0" Padding="14,0">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+            </DockPanel>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
       <Style.Triggers>
-        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource RaisedOver}" /></Trigger>
-        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{StaticResource Edge}" /></Trigger>
-      </Style.Triggers>
-    </Style>
-
-    <Style x:Key="Main" TargetType="Button" BasedOn="{StaticResource Second}">
-      <Setter Property="Foreground" Value="White" />
-      <Setter Property="Background" Value="{StaticResource Accent}" />
-      <Setter Property="FontSize" Value="15" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Style.Triggers>
-        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource AccentOver}" /></Trigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource HoneyOver}" /></Trigger>
+        <Trigger Property="IsEnabled" Value="False">
+          <Setter Property="Background" Value="{StaticResource Line}" />
+          <Setter Property="Foreground" Value="{StaticResource Soft}" />
+        </Trigger>
       </Style.Triggers>
     </Style>
 
     <Style x:Key="Quiet" TargetType="Button">
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
-      <Setter Property="Foreground" Value="{StaticResource Soft}" />
+      <Setter Property="Foreground" Value="{StaticResource Cream}" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
         <Setter.Value>
@@ -73,55 +75,84 @@
         </Setter.Value>
       </Setter>
       <Style.Triggers>
-        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Text}" /></Trigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Honey}" /></Trigger>
       </Style.Triggers>
     </Style>
 
-    <Style x:Key="Day" TargetType="ToggleButton">
+    <Style x:Key="Tab" TargetType="RadioButton">
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
-      <Setter Property="Height" Value="32" />
-      <Setter Property="Margin" Value="2,0" />
-      <Setter Property="Cursor" Value="Hand" />
-      <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="{StaticResource Soft}" />
-      <Setter Property="BorderBrush" Value="{StaticResource Edge}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="FontFamily" Value="{StaticResource Display}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="Margin" Value="0,0,20,0" />
+      <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
         <Setter.Value>
-          <ControlTemplate TargetType="ToggleButton">
-            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <ControlTemplate TargetType="RadioButton">
+            <Border Background="Transparent" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,0,3" Padding="0,4,0,5">
+              <ContentPresenter />
             </Border>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
       <Style.Triggers>
-        <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource Text}" /></Trigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Cream}" /></Trigger>
         <Trigger Property="IsChecked" Value="True">
-          <Setter Property="Background" Value="{StaticResource Accent}" />
-          <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
-          <Setter Property="Foreground" Value="White" />
+          <Setter Property="Foreground" Value="{StaticResource Cream}" />
+          <Setter Property="BorderBrush" Value="{StaticResource Honey}" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Day" TargetType="ToggleButton">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="42" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Background" Value="{StaticResource Comb}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Edge}" />
+      <Setter Property="Foreground" Value="{StaticResource Soft}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Grid Background="Transparent">
+              <Polygon Points="19,1 37,11 37,31 19,41 1,31 1,11" Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" />
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource Cream}" /></Trigger>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter Property="Background" Value="{StaticResource Honey}" />
+          <Setter Property="BorderBrush" Value="{StaticResource Honey}" />
+          <Setter Property="Foreground" Value="{StaticResource Ink}" />
         </Trigger>
       </Style.Triggers>
     </Style>
 
     <Style TargetType="CheckBox">
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
-      <Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="Foreground" Value="{StaticResource Cream}" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="MinHeight" Value="32" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="CheckBox">
             <DockPanel Background="Transparent">
-              <Border x:Name="Track" DockPanel.Dock="Right" VerticalAlignment="Center" Width="38" Height="22" CornerRadius="11" Background="{StaticResource Edge}">
-                <Ellipse x:Name="Knob" Width="16" Height="16" Fill="White" HorizontalAlignment="Left" Margin="3,0" />
-              </Border>
+              <Canvas DockPanel.Dock="Right" VerticalAlignment="Center" Width="42" Height="22">
+                <Polygon Points="0,11 6,0 36,0 42,11 36,22 6,22" Fill="{StaticResource Deep}" />
+                <Polygon x:Name="Knob" Canvas.Left="3" Points="0,11 5,2 15,2 20,11 15,20 5,20" Fill="{StaticResource Edge}" />
+              </Canvas>
               <ContentPresenter VerticalAlignment="Center" />
             </DockPanel>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent}" />
-                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                <Setter TargetName="Knob" Property="Canvas.Left" Value="19" />
+                <Setter TargetName="Knob" Property="Fill" Value="{StaticResource Honey}" />
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -131,21 +162,21 @@
 
     <Style TargetType="TextBox">
       <Setter Property="Height" Value="32" />
-      <Setter Property="Foreground" Value="{StaticResource Text}" />
-      <Setter Property="CaretBrush" Value="{StaticResource Text}" />
+      <Setter Property="Foreground" Value="{StaticResource Cream}" />
+      <Setter Property="CaretBrush" Value="{StaticResource Cream}" />
       <Setter Property="BorderBrush" Value="{StaticResource Edge}" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="TextBox">
-            <Border Background="{StaticResource Stage}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6">
+            <Border Background="{StaticResource Comb}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="3">
               <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="6,0" />
             </Border>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
       <Style.Triggers>
-        <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="{StaticResource Bright}" /></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="{StaticResource Honey}" /></Trigger>
       </Style.Triggers>
     </Style>
 
@@ -173,21 +204,14 @@
       </Setter>
     </Style>
 
-    <Style x:Key="Heading" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="15" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
     <Style x:Key="Label" TargetType="TextBlock">
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
     <Style x:Key="Hint" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{StaticResource Soft}" />
-      <Setter Property="FontSize" Value="13" />
       <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="LineHeight" Value="18" />
+      <Setter Property="LineHeight" Value="20" />
     </Style>
 
     <Style x:Key="Rule" TargetType="Border">
@@ -203,99 +227,156 @@
       <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
 
-    <DockPanel Background="{StaticResource Stage}">
-      <DockPanel x:Name="CornerBar" DockPanel.Dock="Top" Height="30" Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Window}}" Visibility="Collapsed" MouseLeftButtonDown="DragCorner">
-        <Button x:Name="Expand" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="0,0,12,0" Content="Expand" Click="LeaveCorner" />
-        <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="0,0,16,0" Content="Hide" ToolTip="Your programs keep running. Click OpenHive in the taskbar to bring this back." Click="HideCorner" />
-        <Ellipse Width="8" Height="8" Margin="12,0,8,0" Fill="{Binding Fill, ElementName=Dot}" />
-        <TextBlock x:Name="CornerTime" VerticalAlignment="Center" />
+    <DockPanel>
+      <DockPanel x:Name="CornerBar" DockPanel.Dock="Top" Height="30" Background="{StaticResource Wood}" TextElement.Foreground="{StaticResource Ink}" Visibility="Collapsed" MouseLeftButtonDown="DragCorner">
+        <DockPanel.Resources>
+          <Style TargetType="Button" BasedOn="{StaticResource Quiet}">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Style.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="Black" /></Trigger>
+            </Style.Triggers>
+          </Style>
+        </DockPanel.Resources>
+        <Button x:Name="Expand" DockPanel.Dock="Right" Margin="0,0,12,0" Content="Expand" Click="LeaveCorner" />
+        <Button DockPanel.Dock="Right" Margin="0,0,16,0" Content="Hide" ToolTip="Your programs keep running. Click OpenHive in the taskbar to bring this back." Click="HideCorner" />
+        <TextBlock x:Name="CornerTime" VerticalAlignment="Center" Margin="12,0" />
       </DockPanel>
       <Grid x:Name="StageArea" SizeChanged="FitStage">
-        <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="400" Margin="24">
-          <Canvas Width="84" Height="72" Margin="0,0,0,24">
-            <Rectangle Width="63" Height="48" RadiusX="7" RadiusY="7" Fill="{StaticResource RaisedOver}" />
-            <Rectangle Canvas.Left="17" Canvas.Top="20" Width="71" Height="56" RadiusX="11" RadiusY="11" Fill="{StaticResource Stage}" />
-            <Rectangle Canvas.Left="21" Canvas.Top="24" Width="63" Height="48" RadiusX="7" RadiusY="7" Fill="{StaticResource Accent}" />
-          </Canvas>
-          <TextBlock Text="Your second desktop opens here" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" />
-          <TextBlock Text="It has its own mouse and keyboard, so a macro in there never touches yours." Foreground="{StaticResource Soft}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" LineHeight="21" />
+        <StackPanel x:Name="Framed" HorizontalAlignment="Left" VerticalAlignment="Top">
+          <Border x:Name="Beam" Height="34" CornerRadius="3" Background="{StaticResource Wood}" BorderBrush="{StaticResource WoodEdge}" BorderThickness="0,0,0,4">
+            <DockPanel Margin="14,0" TextElement.Foreground="{StaticResource Ink}" TextElement.FontFamily="{StaticResource Display}" TextElement.FontSize="15">
+              <TextBlock x:Name="Length" DockPanel.Dock="Right" VerticalAlignment="Center" />
+              <TextBlock Text="Second desktop" VerticalAlignment="Center" />
+            </DockPanel>
+          </Border>
+          <Border x:Name="Frame" HorizontalAlignment="Center" BorderBrush="{StaticResource Wood}" BorderThickness="10,0,10,10">
+            <Grid x:Name="Stage" ClipToBounds="True">
+              <Grid x:Name="Empty">
+                <Grid.Background>
+                  <DrawingBrush x:Name="Honeycomb" TileMode="Tile" ViewportUnits="Absolute" ViewboxUnits="Absolute" Viewport="0,0,84,145.5" Viewbox="0,0,84,145.5">
+                    <DrawingBrush.Drawing>
+                      <DrawingGroup>
+                        <GeometryDrawing Brush="{StaticResource Deep}" Geometry="M0,0 H84 V145.5 H0 Z" />
+                        <GeometryDrawing Brush="{StaticResource Comb}" Geometry="M42.00,2.50 L81.84,25.50 L81.84,71.50 L42.00,94.50 L2.16,71.50 L2.16,25.50 Z M0.00,75.25 L39.84,98.25 L39.84,144.25 L0.00,167.25 L-39.84,144.25 L-39.84,98.25 Z M84.00,75.25 L123.84,98.25 L123.84,144.25 L84.00,167.25 L44.16,144.25 L44.16,98.25 Z M0.00,-70.25 L39.84,-47.25 L39.84,-1.25 L0.00,21.75 L-39.84,-1.25 L-39.84,-47.25 Z M84.00,-70.25 L123.84,-47.25 L123.84,-1.25 L84.00,21.75 L44.16,-1.25 L44.16,-47.25 Z" />
+                        <GeometryDrawing Geometry="M42.00,5.50 L79.24,27.00 L79.24,70.00 L42.00,91.50 L4.76,70.00 L4.76,27.00 Z M0.00,78.25 L37.24,99.75 L37.24,142.75 L0.00,164.25 L-37.24,142.75 L-37.24,99.75 Z M84.00,78.25 L121.24,99.75 L121.24,142.75 L84.00,164.25 L46.76,142.75 L46.76,99.75 Z M0.00,-67.25 L37.24,-45.75 L37.24,-2.75 L0.00,18.75 L-37.24,-2.75 L-37.24,-45.75 Z M84.00,-67.25 L121.24,-45.75 L121.24,-2.75 L84.00,18.75 L46.76,-2.75 L46.76,-45.75 Z">
+                          <GeometryDrawing.Pen><Pen Brush="#1E455F" Thickness="2" /></GeometryDrawing.Pen>
+                        </GeometryDrawing>
+                      </DrawingGroup>
+                    </DrawingBrush.Drawing>
+                  </DrawingBrush>
+                </Grid.Background>
+                <Grid Width="80" Height="92" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Polygon Points="40,1.5 78.5,23.7 78.5,68.3 40,90.5 1.5,68.3 1.5,23.7" Fill="{StaticResource Comb}" Stroke="{StaticResource Wood}" StrokeThickness="3" />
+                  <Canvas x:Name="OwnMark" Width="42" Height="36">
+                    <Rectangle Width="31" Height="24" RadiusX="4" RadiusY="4" Fill="{StaticResource Edge}" />
+                    <Rectangle Canvas.Left="8" Canvas.Top="9" Width="37" Height="30" RadiusX="6" RadiusY="6" Fill="{StaticResource Comb}" />
+                    <Rectangle Canvas.Left="11" Canvas.Top="12" Width="31" Height="24" RadiusX="4" RadiusY="4" Fill="{StaticResource Honey}" />
+                  </Canvas>
+                  <Image x:Name="FirstIcon" Width="40" Height="40" />
+                </Grid>
+              </Grid>
+              <Border x:Name="Screen" />
+            </Grid>
+          </Border>
         </StackPanel>
-        <Border x:Name="Screen" HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Grid>
     </DockPanel>
 
-    <DockPanel x:Name="Side" Grid.Column="1" Width="316">
-      <StackPanel DockPanel.Dock="Top" Margin="20,16,20,0">
-        <DockPanel>
-          <Ellipse x:Name="Dot" Width="10" Height="10" Margin="0,3,10,0" />
-          <TextBlock x:Name="Length" DockPanel.Dock="Right" Foreground="{StaticResource Soft}" VerticalAlignment="Center" Margin="0,3,0,0" />
-          <TextBlock x:Name="State" Text="Ready" FontSize="22" FontWeight="SemiBold" />
-        </DockPanel>
-        <TextBlock x:Name="Detail" Style="{StaticResource Hint}" MinHeight="36" Margin="0,6,0,14" AutomationProperties.LiveSetting="Polite" />
-        <DockPanel>
-          <Button x:Name="Shrink" DockPanel.Dock="Right" Style="{StaticResource Second}" Content="Shrink to the corner" Margin="8,0,0,0" Visibility="Collapsed" Click="EnterCorner" />
-          <Button x:Name="Go" Style="{StaticResource Main}" Content="Start" Click="Toggle" />
-        </DockPanel>
-        <Border Style="{StaticResource Rule}" Margin="0,16,0,0" />
+    <DockPanel x:Name="Side" Grid.Column="1" Width="348">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,10,20,0">
+        <RadioButton x:Name="ProgramsTab" Style="{StaticResource Tab}" Content="Programs" IsChecked="True" Checked="ShowTab" />
+        <RadioButton x:Name="SettingsTab" Style="{StaticResource Tab}" Content="Settings" Checked="ShowTab" />
+        <RadioButton x:Name="HelpTab" Style="{StaticResource Tab}" Content="Help" Checked="ShowTab" />
       </StackPanel>
-      <TextBlock x:Name="VersionLine" DockPanel.Dock="Bottom" Foreground="{StaticResource Soft}" FontSize="12" Margin="20,8,20,10" />
-      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+
+      <StackPanel DockPanel.Dock="Bottom" Margin="20,0,20,18">
+        <Border Height="4" Background="{StaticResource Wood}" Margin="-20,0,0,14" />
+        <TextBlock x:Name="State" Text="Ready" FontFamily="{StaticResource Display}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock x:Name="Detail" Style="{StaticResource Hint}" MinHeight="40" Margin="0,4,0,12" AutomationProperties.LiveSetting="Polite" />
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="Go" Style="{StaticResource Main}" Content="Start" Click="Toggle" />
+          <Button x:Name="Shrink" Style="{StaticResource Quiet}" Content="Shrink to the corner" Margin="20,0,0,0" Visibility="Collapsed" Click="EnterCorner" />
+        </StackPanel>
+      </StackPanel>
+
+      <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,12,0,8">
         <ScrollViewer.Template>
           <ControlTemplate TargetType="ScrollViewer">
             <Grid>
               <ScrollContentPresenter />
-              <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Margin="0,0,3,0" Value="{TemplateBinding VerticalOffset}"
+              <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Margin="0,0,5,0" Value="{TemplateBinding VerticalOffset}"
                          Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
             </Grid>
           </ControlTemplate>
         </ScrollViewer.Template>
-        <StackPanel Margin="20,8,20,8">
-          <DockPanel>
-            <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="{StaticResource Bright}" Content="Add a program" Click="AddProgram" />
-            <TextBlock Style="{StaticResource Heading}" Text="Programs" />
-          </DockPanel>
-          <TextBlock x:Name="NoPrograms" Style="{StaticResource Hint}" Text="Add your game and your macro. They open in the second desktop when you press Start." />
-          <ItemsControl x:Name="ProgramList" Focusable="False">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <DockPanel>
-                  <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Remove" Tag="{Binding}" Click="RemoveProgram" AutomationProperties.Name="{Binding Name, StringFormat=Remove {0}}" />
-                  <TextBlock Text="{Binding Name}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0" />
-                </DockPanel>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-
-          <Border Style="{StaticResource Rule}" />
-          <CheckBox x:Name="ScheduleBox" Content="Run on a schedule" FontSize="15" FontWeight="SemiBold" />
-          <StackPanel x:Name="SchedulePart" Margin="0,8,0,0">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Style="{StaticResource Label}" Text="From" Margin="0,0,10,0" />
-              <TextBox x:Name="FromBox" Width="68" MaxLength="5" LostFocus="SaveSettings" AutomationProperties.Name="Start time" />
-              <TextBlock Style="{StaticResource Label}" Text="to" Margin="10,0" />
-              <TextBox x:Name="ToBox" Width="68" MaxLength="5" LostFocus="SaveSettings" AutomationProperties.Name="Stop time" />
-            </StackPanel>
-            <UniformGrid x:Name="DayRow" Rows="1" Margin="-2,10" />
-            <CheckBox x:Name="AwayBox" Content="Only when I'm away" ToolTip="Waits until this PC's mouse and keyboard haven't been used for 5 minutes" />
+        <Grid Margin="20,0">
+          <StackPanel x:Name="ProgramsPage">
+            <TextBlock x:Name="ProgramsHint" Style="{StaticResource Hint}" Margin="0,0,0,10" />
+            <ItemsControl x:Name="ProgramList" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <DockPanel Margin="0,0,0,8" ToolTip="{Binding Path}">
+                    <CheckBox x:Name="Switch" DockPanel.Dock="Right" IsChecked="{Binding IsOn, Mode=OneTime}" Click="SwitchProgram" AutomationProperties.Name="{Binding Name}" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="{StaticResource Soft}" Content="&#x2022;&#x2022;&#x2022;" FontSize="9" Padding="8" Margin="8,0,14,0" Click="ShowProgramMenu" AutomationProperties.Name="{Binding Name, StringFormat=More for {0}}" />
+                    <Image Source="{Binding Icon}" Width="30" Height="30" Margin="0,0,12,0" />
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontSize="15" TextTrimming="CharacterEllipsis" />
+                      <TextBlock x:Name="When" Text="Switched off" Foreground="{StaticResource Soft}" FontSize="13" />
+                    </StackPanel>
+                  </DockPanel>
+                  <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsChecked, ElementName=Switch}" Value="True">
+                      <Setter TargetName="When" Property="Text" Value="Opens when you start" />
+                    </DataTrigger>
+                  </DataTemplate.Triggers>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Style="{StaticResource Quiet}" Foreground="{StaticResource Honey}" Content="Add a program" Click="AddProgram" />
           </StackPanel>
 
-          <Border Style="{StaticResource Rule}" />
-          <DockPanel>
-            <TextBox x:Name="KeyBox" DockPanel.Dock="Right" Width="96" IsReadOnly="True" IsReadOnlyCaretVisible="False" PreviewKeyDown="PickKey"
-                     GotKeyboardFocus="AskForKey" LostKeyboardFocus="StopAskingForKey" AutomationProperties.Name="Macro start key" />
-            <TextBlock Style="{StaticResource Heading}" Text="Macro start key" />
-          </DockPanel>
-          <TextBlock x:Name="KeyHint" Style="{StaticResource Hint}" Text="Backspace means no key." HorizontalAlignment="Right" Margin="0,4,0,0" Visibility="Collapsed" />
-          <DockPanel Margin="0,8,0,0">
-            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Label}" Text="seconds" Margin="8,0,0,0" />
-            <TextBox x:Name="DelayBox" DockPanel.Dock="Right" Width="52" MaxLength="4" LostFocus="SaveSettings" AutomationProperties.Name="Seconds to wait" />
-            <TextBlock Style="{StaticResource Label}" Text="When ready, or after" ToolTip="OpenHive presses the key as soon as your macro is ready, and after this many seconds at most" />
-          </DockPanel>
+          <StackPanel x:Name="SettingsPage" Visibility="Collapsed">
+            <CheckBox x:Name="ScheduleBox" Content="Run on a schedule" />
+            <StackPanel x:Name="SchedulePart" Margin="0,4,0,0">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource Label}" Text="From" Margin="0,0,10,0" />
+                <TextBox x:Name="FromBox" Width="68" MaxLength="5" LostFocus="SaveSettings" AutomationProperties.Name="Start time" />
+                <TextBlock Style="{StaticResource Label}" Text="to" Margin="10,0" />
+                <TextBox x:Name="ToBox" Width="68" MaxLength="5" LostFocus="SaveSettings" AutomationProperties.Name="Stop time" />
+              </StackPanel>
+              <UniformGrid x:Name="DayRow" Rows="1" Margin="-4,10,-4,6" />
+              <CheckBox x:Name="AwayBox" Content="Only when I'm away" ToolTip="Waits until this PC's mouse and keyboard haven't been used for 5 minutes" />
+            </StackPanel>
 
-          <Border Style="{StaticResource Rule}" />
-          <CheckBox x:Name="SoundBox" Content="Sound from the second desktop" />
-          <TextBlock x:Name="SoundNote" Style="{StaticResource Hint}" Text="Changes the next time you press Start." Visibility="Collapsed" />
-        </StackPanel>
+            <Border Style="{StaticResource Rule}" />
+            <DockPanel>
+              <TextBox x:Name="KeyBox" DockPanel.Dock="Right" Width="96" IsReadOnly="True" IsReadOnlyCaretVisible="False" PreviewKeyDown="PickKey"
+                       GotKeyboardFocus="AskForKey" LostKeyboardFocus="StopAskingForKey" AutomationProperties.Name="Macro start key" />
+              <TextBlock Style="{StaticResource Label}" Text="Macro start key" />
+            </DockPanel>
+            <TextBlock x:Name="KeyHint" Style="{StaticResource Hint}" Text="Backspace means no key." HorizontalAlignment="Right" Margin="0,4,0,0" Visibility="Collapsed" />
+            <DockPanel Margin="0,8,0,0">
+              <TextBlock DockPanel.Dock="Right" Style="{StaticResource Label}" Text="seconds" Margin="8,0,0,0" />
+              <TextBox x:Name="DelayBox" DockPanel.Dock="Right" Width="52" MaxLength="4" LostFocus="SaveSettings" AutomationProperties.Name="Seconds to wait" />
+              <TextBlock Style="{StaticResource Label}" Text="When ready, or after" ToolTip="OpenHive presses the key as soon as your macro is ready, and after this many seconds at most" />
+            </DockPanel>
+
+            <Border Style="{StaticResource Rule}" />
+            <CheckBox x:Name="SoundBox" Content="Sound from the second desktop" />
+            <TextBlock x:Name="SoundNote" Style="{StaticResource Hint}" Text="Changes the next time you press Start." Visibility="Collapsed" />
+          </StackPanel>
+
+          <StackPanel x:Name="HelpPage" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource Hint}" Text="These open the tutorial in your browser." Margin="0,0,0,6" />
+            <Button Style="{StaticResource Quiet}" Content="Set it up" Tag="set-it-up" Click="OpenTutorial" />
+            <Button Style="{StaticResource Quiet}" Content="Let it start by itself" Tag="let-it-start-by-itself" Click="OpenTutorial" />
+            <Button Style="{StaticResource Quiet}" Content="Windows won't accept your password" Tag="windows-wont-accept-your-password" Click="OpenTutorial" />
+            <Button Style="{StaticResource Quiet}" Content="The macro opens but doesn't start" Tag="the-macro-opens-but-doesnt-start" Click="OpenTutorial" />
+            <Button Style="{StaticResource Quiet}" Content="Natro says &quot;No BSS Found&quot;" Tag="natro-starts-but-does-nothing-no-bss-found" Click="OpenTutorial" />
+            <Button Style="{StaticResource Quiet}" Content="Natro shows the GUI offset warning" Tag="natro-unable-to-detect-in-game-gui-offset" Click="OpenTutorial" />
+            <TextBlock x:Name="VersionLine" Style="{StaticResource Hint}" Margin="0,10,0,0" />
+          </StackPanel>
+        </Grid>
       </ScrollViewer>
     </DockPanel>
   </Grid>

@@ -15,7 +15,7 @@ using Microsoft.Win32;
 
 namespace OpenHive;
 
-public record ProgramRow(string Path)
+public record ProgramRow(string Path, bool IsOn, ImageSource? Icon)
 {
     public string Name => System.IO.Path.GetFileNameWithoutExtension(Path);
 }
@@ -24,12 +24,16 @@ public partial class MainWindow : Window
 {
     enum Phase { Ready, Opening, Running, Closing }
 
+    const string Tutorial = "https://github.com/carposh/OpenHive/blob/main/TUTORIAL.md#";
     const string RunOnceKey = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce";
     const string ClientKey = @"HKEY_CURRENT_USER\Software\Microsoft\Terminal Server Client";
 
     const double StageRatio = 16.0 / 9;
-    const double UsualStage = 1120;
-    const double SmallestStage = 800;
+    const double UsualStage = 996;
+    const double SmallestStage = 660;
+    const double Overhang = 16;
+    static readonly Thickness WoodEdges = new(10, 0, 10, 10);
+    static readonly Thickness StageMargin = new(20, 10, 20, 16);
 
     readonly Settings settings = Settings.Load();
     readonly Link link = new(Link.PipeName, Process.GetCurrentProcess().SessionId);
@@ -49,6 +53,7 @@ public partial class MainWindow : Window
     bool soundWhenOpened;
     DateTime putBackAt = DateTime.MaxValue;
     string? note;
+    string? problemTitle;
     string pressed = "";
     string run = "";
     int keyOnItsWay;
@@ -62,6 +67,7 @@ public partial class MainWindow : Window
         Title = "OpenHive Lite";
 #endif
         VersionLine.Text = $"{Title} {typeof(MainWindow).Assembly.GetName().Version!.ToString(3)}";
+        ShowFrame(true);
         Loaded += (_, _) => FitWindow();
         planner = new Planner(settings);
         var names = CultureInfo.GetCultureInfo("en-US").DateTimeFormat;
@@ -164,7 +170,7 @@ public partial class MainWindow : Window
 
     async void OpenDesktop()
     {
-        note = null;
+        note = problemTitle = null;
         pressed = "";
         keyOnItsWay = 0;
         run = Guid.NewGuid().ToString();
@@ -202,7 +208,7 @@ public partial class MainWindow : Window
         }
         catch (Exception e) when (e is COMException or InvalidOperationException or UnauthorizedAccessException or IOException)
         {
-            Finish("The second desktop couldn't open. " + e.Message);
+            Finish(e.Message);
         }
     }
 
@@ -224,9 +230,10 @@ public partial class MainWindow : Window
     {
         ForgetRunOnce();
         if (putBackAt != DateTime.MaxValue) putBackAt = DateTime.Now.AddMinutes(1);
-        var key = startedBySchedule || settings.Programs.Count > 0 ? settings.StartKey : 0;
+        string[] programs = [.. settings.SwitchedOn];
+        var key = startedBySchedule || programs.Length > 0 ? settings.StartKey : 0;
         keyOnItsWay = key;
-        link.Send(new Order([.. settings.Programs], key, settings.StartKeyDelay, run));
+        link.Send(new Order(programs, key, settings.StartKeyDelay, run));
     }
 
     static void ForgetRunOnce()
@@ -253,6 +260,7 @@ public partial class MainWindow : Window
         if (phase == Phase.Closing) problem = null;
         if (startedBySchedule && problem != null) Notify("Your schedule couldn't run. " + problem);
         cornerOnReturn = false;
+        problemTitle = problem == null ? null : phase == Phase.Running ? "The second desktop closed" : "The second desktop didn't open";
         phase = Phase.Ready;
         note = problem;
         startedBySchedule = false;
@@ -281,7 +289,7 @@ public partial class MainWindow : Window
     {
         var elapsed = DateTime.Now - openedAt;
         var length = elapsed.TotalHours >= 1 ? $"{(int)elapsed.TotalHours} h {elapsed.Minutes} min" : $"{Math.Max(0, (int)elapsed.TotalMinutes)} min";
-        State.Text = phase switch { Phase.Opening => "Opening", Phase.Running => "Running", Phase.Closing => "Closing", _ => "Ready" };
+        State.Text = phase switch { Phase.Opening => "Opening", Phase.Running => "Running", Phase.Closing => "Closing", _ => problemTitle ?? "Ready" };
         Detail.Text = note ?? phase switch
         {
             Phase.Opening => "Windows may ask for permission, then for your Windows password. A PIN won't work.",
@@ -294,9 +302,7 @@ public partial class MainWindow : Window
         };
         Length.Text = phase == Phase.Running ? length : "";
         CornerTime.Text = $"{State.Text} {Length.Text}";
-        Dot.Fill = (Brush)FindResource(note != null || phase is Phase.Opening or Phase.Closing ? "Busy" : phase == Phase.Running ? "Bright" : "Edge");
-        Go.Content = phase == Phase.Ready ? "Start" : "Stop";
-        Go.Style = (Style)FindResource(phase == Phase.Ready ? "Main" : "Second");
+        Go.Content = phase != Phase.Ready ? "Stop" : problemTitle == null ? "Start" : "Try again";
         Go.IsEnabled = phase is Phase.Ready or Phase.Running;
         Shrink.Visibility = phase == Phase.Running ? Visibility.Visible : Visibility.Collapsed;
         SoundNote.Visibility = phase == Phase.Ready || settings.Sound == soundWhenOpened ? Visibility.Collapsed : Visibility.Visible;
@@ -305,15 +311,29 @@ public partial class MainWindow : Window
     void FitStage(object? sender, SizeChangedEventArgs? e)
     {
         var pixel = PresentationSource.FromVisual(this)?.CompositionTarget.TransformFromDevice.M11 ?? 1;
-        var scale = Math.Min(pixel, Math.Min(StageArea.ActualWidth / SecondDesktop.PixelsWide, StageArea.ActualHeight / SecondDesktop.PixelsHigh));
-        Screen.Width = SecondDesktop.PixelsWide * scale;
-        Screen.Height = SecondDesktop.PixelsHigh * scale;
+        var scale = Math.Min(pixel, Math.Min((StageArea.ActualWidth - Wood.Width) / SecondDesktop.PixelsWide, (StageArea.ActualHeight - Wood.Height) / SecondDesktop.PixelsHigh));
+        Stage.Width = Math.Max(0, SecondDesktop.PixelsWide * scale);
+        Stage.Height = Math.Max(0, SecondDesktop.PixelsHigh * scale);
+        Beam.Width = Stage.Width + WoodEdges.Left + WoodEdges.Right + 2 * Overhang;
+        var tile = Honeycomb.Viewport;
+        Honeycomb.Viewport = new Rect((Stage.Width - tile.Width) / 2, Stage.Height / 2 - tile.Height / 3, tile.Width, tile.Height);
+    }
+
+    Size Wood => isInCorner ? new Size(0, 0) : new Size(
+        StageMargin.Left + StageMargin.Right + WoodEdges.Left + WoodEdges.Right + 2 * Overhang,
+        StageMargin.Top + StageMargin.Bottom + WoodEdges.Bottom + Beam.Height);
+
+    void ShowFrame(bool isShown)
+    {
+        Beam.Visibility = isShown ? Visibility.Visible : Visibility.Collapsed;
+        Frame.BorderThickness = isShown ? WoodEdges : new Thickness(0);
+        Framed.Margin = isShown ? StageMargin : new Thickness(0);
     }
 
     Size Surroundings()
     {
         var inside = (FrameworkElement)Content;
-        return new Size(ActualWidth - inside.ActualWidth + Side.Width, ActualHeight - inside.ActualHeight);
+        return new Size(ActualWidth - inside.ActualWidth + Side.Width + Wood.Width, ActualHeight - inside.ActualHeight + Wood.Height);
     }
 
     void FitWindow()
@@ -363,6 +383,7 @@ public partial class MainWindow : Window
         normalState = WindowState;
         WindowState = WindowState.Normal;
         normalBounds = new Rect(Left, Top, Width, Height);
+        ShowFrame(false);
         Side.Visibility = Visibility.Collapsed;
         CornerBar.Visibility = Visibility.Visible;
         WindowStyle = WindowStyle.None;
@@ -383,6 +404,7 @@ public partial class MainWindow : Window
         WindowStyle = WindowStyle.SingleBorderWindow;
         CornerBar.Visibility = Visibility.Collapsed;
         Side.Visibility = Visibility.Visible;
+        ShowFrame(true);
         MinWidth = 860;
         MinHeight = 450;
         (Left, Top, Width, Height) = (normalBounds.X, normalBounds.Y, normalBounds.Width, normalBounds.Height);
@@ -448,17 +470,72 @@ public partial class MainWindow : Window
         ShowPrograms();
     }
 
-    void RemoveProgram(object sender, RoutedEventArgs e)
+    void SwitchProgram(object sender, RoutedEventArgs e)
     {
-        settings.Programs.Remove(((ProgramRow)((Button)sender).Tag).Path);
+        var box = (CheckBox)sender;
+        var path = ((ProgramRow)box.DataContext).Path;
+        settings.SwitchedOff.Remove(path);
+        if (box.IsChecked != true) settings.SwitchedOff.Add(path);
         settings.Save();
-        ShowPrograms();
+        ShowFirstIcon();
+    }
+
+    void ShowProgramMenu(object sender, RoutedEventArgs e)
+    {
+        var button = (Button)sender;
+        var path = ((ProgramRow)button.DataContext).Path;
+        var place = settings.Programs.IndexOf(path);
+        var menu = new ContextMenu { PlacementTarget = button, Placement = PlacementMode.Bottom };
+        void Add(string text, bool canDo, Action change)
+        {
+            var item = new MenuItem { Header = text, IsEnabled = canDo };
+            item.Click += (_, _) =>
+            {
+                settings.Programs.Remove(path);
+                change();
+                settings.Save();
+                ShowPrograms();
+            };
+            menu.Items.Add(item);
+        }
+        Add("Move up", place > 0, () => settings.Programs.Insert(place - 1, path));
+        Add("Move down", place < settings.Programs.Count - 1, () => settings.Programs.Insert(place + 1, path));
+        Add("Remove", true, () => settings.SwitchedOff.Remove(path));
+        menu.IsOpen = true;
     }
 
     void ShowPrograms()
     {
-        ProgramList.ItemsSource = settings.Programs.Select(p => new ProgramRow(p)).ToList();
-        NoPrograms.Visibility = settings.Programs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ProgramList.ItemsSource = settings.Programs.Select(p => new ProgramRow(p, !settings.SwitchedOff.Contains(p), Native.IconOf(p))).ToList();
+        ProgramsHint.Text = settings.Programs.Count == 0
+            ? "Add your game and your macro. They open in the second desktop when you press Start."
+            : "Switched-on programs open when you press Start, from top to bottom.";
+        ShowFirstIcon();
+    }
+
+    void ShowFirstIcon()
+    {
+        var first = settings.SwitchedOn.FirstOrDefault();
+        FirstIcon.Source = ProgramList.Items.Cast<ProgramRow>().FirstOrDefault(r => r.Path == first)?.Icon;
+        OwnMark.Visibility = FirstIcon.Source == null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void ShowTab(object sender, RoutedEventArgs e)
+    {
+        if (!IsInitialized) return;
+        ProgramsPage.Visibility = sender == ProgramsTab ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPage.Visibility = sender == SettingsTab ? Visibility.Visible : Visibility.Collapsed;
+        HelpPage.Visibility = sender == HelpTab ? Visibility.Visible : Visibility.Collapsed;
+        Page.ScrollToTop();
+    }
+
+    void OpenTutorial(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(Tutorial + ((Button)sender).Tag) { UseShellExecute = true })?.Dispose();
+        }
+        catch (Win32Exception) { }
     }
 
     void SaveSettings(object sender, RoutedEventArgs e)
