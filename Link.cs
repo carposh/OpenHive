@@ -65,7 +65,7 @@ public class Link(string pipeName, int ownSession)
         }
     }
 
-    public void Send(Order order) => Write(JsonSerializer.Serialize(order, OrderJson.Default.Order));
+    public void Send(Order order) => Write(JsonSerializer.Serialize(order));
 
     public void Press(int key) => Write("press " + key);
 
@@ -102,7 +102,7 @@ public static class Agent
                 {
                     if (line == "logoff") Native.LogOffHere();
                     else if (line.StartsWith("press ")) Press(int.Parse(line[6..]), writer, stay);
-                    else if (JsonSerializer.Deserialize(line, OrderJson.Default.Order) is { } order && order.Run != lastRun)
+                    else if (JsonSerializer.Deserialize<Order>(line) is { } order && order.Run != lastRun)
                     {
                         Launch(lastRun == null ? order : order with { Programs = [] }, writer, stay);
                         lastRun = order.Run;

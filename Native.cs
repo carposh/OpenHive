@@ -90,19 +90,6 @@ static class Native
         return false;
     }
 
-    [DllImport("dwmapi.dll")]
-    static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
-
-    public static void DarkenTitleBar(IntPtr window)
-    {
-        const int useDarkMode = 20;
-        const int captionColor = 35;
-        var yes = 1;
-        var panel = 0x1F2218;
-        DwmSetWindowAttribute(window, useDarkMode, ref yes, sizeof(int));
-        DwmSetWindowAttribute(window, captionColor, ref panel, sizeof(int));
-    }
-
     [DllImport("kernel32.dll")]
     static extern uint SetThreadExecutionState(uint state);
 

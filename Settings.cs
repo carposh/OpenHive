@@ -5,13 +5,6 @@ using System.Text.Json.Serialization;
 
 namespace OpenHive;
 
-[JsonSourceGenerationOptions(WriteIndented = true)]
-[JsonSerializable(typeof(Settings))]
-partial class Json : JsonSerializerContext;
-
-[JsonSerializable(typeof(Order))]
-partial class OrderJson : JsonSerializerContext;
-
 public class Settings
 {
     public List<string> Programs { get; set; } = [];
@@ -43,7 +36,7 @@ public class Settings
         {
             try
             {
-                var loaded = JsonSerializer.Deserialize(File.ReadAllText(path), Json.Default.Settings);
+                var loaded = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path));
                 if (loaded is { Programs: not null, Days.Length: 7 } && IsTime(loaded.From) && IsTime(loaded.To))
                 {
                     if (loaded.EarlierStartKey != 0) (loaded.StartKey, loaded.EarlierStartKey) = (loaded.EarlierStartKey, 0);
@@ -59,7 +52,7 @@ public class Settings
     {
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
         var fresh = FilePath + ".new";
-        File.WriteAllText(fresh, JsonSerializer.Serialize(this, Json.Default.Settings));
+        File.WriteAllText(fresh, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
         File.Move(fresh, FilePath, true);
     }
 
